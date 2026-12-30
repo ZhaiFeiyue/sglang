@@ -3026,3 +3026,6 @@ def _gather_block_fp8_linear(layer: torch.nn.Module, group) -> torch.nn.Module:
     replica.quant_method = layer.quant_method
     layer.quant_method.process_weights_after_loading(replica)
     return replica
+
+
+sim.real_tensor(sim.NONE, "sglang.weights", fn=ModelRunner.load_model)

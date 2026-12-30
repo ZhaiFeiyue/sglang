@@ -1614,6 +1614,10 @@ class DummyModelLoader(BaseModelLoader):
             # NOTE(woosuk): For accurate performance evaluation, we assign
             # random values to the weights.
             initialize_dummy_weights(model)
+            sim.dummy_weights(model, "sglang.dummy_weights")   # sundial: the scale facts of the sim (HW: nothing)
+            ckpt = sim.ckpt_stream(model, "sglang.ckpt_stream")   # sundial: checkpoint headers (HW, no table: empty)
+            if ckpt:   # the load observer sees the checkpoint stream of a real load
+                collections.deque(monokernel_weights_iterator(model=model, weights=ckpt), maxlen=0)
 
             post_load_weights(model)
 
@@ -4456,3 +4460,7 @@ def get_model_loader(
         )
 
     return DefaultModelLoader(load_config)
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
