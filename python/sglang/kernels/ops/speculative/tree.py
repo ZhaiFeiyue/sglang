@@ -27,7 +27,7 @@ def _jit_tree_module() -> Module:
     )
 
 
-@sim.kernel("sglang::build_tree_kernel_efficient")
+@sim.kernel("sim::sglang::build_tree_kernel_efficient")
 @debug_kernel_api
 def build_tree_kernel_efficient(
     parent_list: torch.Tensor,

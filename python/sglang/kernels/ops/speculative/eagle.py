@@ -91,7 +91,7 @@ def fill_accept_out_cache_loc_func(
     )
 
 
-@sim.kernel("sglang::verify_commit_outputs_kernel")
+@sim.kernel("sim::sglang::verify_commit_outputs_kernel")
 @triton.jit(do_not_specialize=["BS", "PREDICT_SIZE"])
 def _verify_commit_outputs_kernel(
     predict,
@@ -399,7 +399,7 @@ def prepare_draft_extend_inputs(accept_lens, predict, num_draft_tokens):
     return correct, select, ids
 
 
-@sim.kernel("sglang::prepare_draft_extend_lengths_kernel")
+@sim.kernel("sim::sglang::prepare_draft_extend_lengths_kernel")
 @triton.jit(do_not_specialize=["BS"])
 def _prepare_draft_extend_lengths_kernel(
     seq_lens,

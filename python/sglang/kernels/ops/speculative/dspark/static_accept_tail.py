@@ -25,7 +25,7 @@ from sglang.kernels.ops.speculative.dspark.simulated_bonus import (
 )
 from sundial import sim
 
-@sim.kernel("sglang::static_accept_tail_kernel__v3")
+@sim.kernel("sim::sglang::static_accept_tail_kernel", version=3)
 @triton.jit
 def _static_accept_tail_kernel(
     candidates_ptr,

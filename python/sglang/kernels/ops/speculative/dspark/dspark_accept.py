@@ -940,7 +940,7 @@ def finalize_accept_lens(
     )
 
 
-@sim.kernel("sglang::finalize_accept_lens_kernel")
+@sim.kernel("sim::sglang::finalize_accept_lens_kernel")
 @triton.jit
 def _finalize_accept_lens_kernel(
     correct_len_ptr,

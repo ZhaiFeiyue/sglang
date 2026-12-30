@@ -5,7 +5,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
-@sim.kernel("sglang::write_req_to_token_pool_triton",
+@sim.kernel("sim::sglang::write_req_to_token_pool_triton",
             value=("seq_lens", "seqext", "seq_lens.0", "extend_lens", 0, "pre"))
 @triton.jit
 def write_req_to_token_pool_triton(
@@ -60,7 +60,7 @@ def write_req_to_token_pool_triton(
             mask=mask,
         )
 # Same num_tokens rationale as get_last_loc_kernel below.
-@sim.kernel("sglang::get_last_loc_safe_kernel")
+@sim.kernel("sim::sglang::get_last_loc_safe_kernel")
 @triton.jit(do_not_specialize=["num_tokens", "req_to_token_stride"])
 def _get_last_loc_safe_kernel(
     req_to_token,
