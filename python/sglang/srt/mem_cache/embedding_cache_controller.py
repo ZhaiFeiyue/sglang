@@ -10,11 +10,9 @@ from queue import Empty, Queue
 from typing import List, Optional, Tuple
 
 import torch
-from sundial import sim
 
 try:
     from sgl_kernel.kvcacheio import transfer_embedding_ranges_direct
-    sim.kernel("sgl_kernel::transfer_embedding_ranges_direct", run=False)
 except ImportError:
     transfer_embedding_ranges_direct = None
 

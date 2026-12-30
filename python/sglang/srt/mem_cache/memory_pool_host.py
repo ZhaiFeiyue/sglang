@@ -20,7 +20,6 @@ from sglang.srt.mem_cache.pool_host._kvcacheio import (
 )
 from sglang.srt.platforms import current_platform
 from sglang.srt.utils import is_cuda, is_hip, is_mps, is_npu, is_xpu
-from sundial import sim
 
 _is_cuda = is_cuda()
 _is_hip = is_hip()
@@ -52,17 +51,6 @@ if _is_cuda or _is_hip:
         transfer_kv_per_layer_mla,
         transfer_kv_per_layer_mla_pf_lf,
     )
-    sim.kernel("sgl_kernel::transfer_embedding_ranges_direct", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_all_layer", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_all_layer_lf_pf", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_all_layer_lf_ph", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_all_layer_mla", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_all_layer_mla_lf_pf", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_per_layer", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_per_layer_mla", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_per_layer_mla_pf_lf", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_per_layer_pf_lf", run=False)
-    sim.kernel("sgl_kernel::transfer_kv_per_layer_ph_lf", run=False)
 elif _is_xpu:
     from sglang.srt.mem_cache.pool_host._kvcacheio import (
         transfer_kv_all_layer_direct_lf_pf,
