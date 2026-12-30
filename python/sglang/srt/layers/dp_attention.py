@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 from sglang.srt.arg_groups.model_override_base import (
     ep_offset_joiner_of,
@@ -1695,7 +1696,3 @@ def get_eager_max_batch_size(max_batch_size: int) -> int:
 
     max_batch_size = ceil_align(max_batch_size, get_parallel().attn_tp_size)
     return ceil_align(max_batch_size, get_cp_padding_align_size())
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-

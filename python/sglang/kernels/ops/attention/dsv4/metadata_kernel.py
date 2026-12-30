@@ -5,6 +5,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
+
 @triton.jit
 def _fill_all_compressed_indices_kernel(
     page_table,
@@ -277,6 +278,8 @@ def init_compression_metadata(
         page_size,
         compute_page_indices,
     )
+
+
 @triton.jit
 def _low_ratio_metadata(
     LENS,

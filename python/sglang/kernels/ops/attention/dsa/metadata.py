@@ -5,6 +5,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
+
 @triton.jit
 def _physical_token_ids(vals, v2p, num_v_pages, PAGE_SIZE: tl.constexpr):
     """``v2p[t // PAGE_SIZE] * PAGE_SIZE + t % PAGE_SIZE`` for virtual token ids
@@ -236,6 +237,7 @@ def fused_dsa_decode_metadata(
         BLOCK_BS=block_bs,
         BLOCK_N=block_n,
     )
+
 
 @sim.kernel("sim::sglang::fused_dsa_target_verify_metadata_kernel",
             value=("seq_lens", "seqlen", "bs", "next_n", 1, "pre"))
@@ -498,6 +500,8 @@ def fused_dsa_target_verify_metadata(
         BLOCK_EXPANDED=block_expanded,
         BLOCK_N=block_n,
     )
+
+
 @sim.kernel("sim::sglang::fused_dsa_draft_extend_metadata_kernel")
 @triton.jit(
     do_not_specialize=[
@@ -787,6 +791,7 @@ def fused_dsa_draft_extend_metadata(
         BLOCK_ROWS=block_rows,
         BLOCK_N=block_n,
     )
+
 
 @triton.jit
 def _gather_physical_token_table_kernel(

@@ -56,6 +56,7 @@ def topk_transform_paged_sorted(
 # Candidate blocks one Triton program reduces; times block_size positions of logits.
 _LEVEL_ONE_BLOCKS_PER_PROGRAM = 256
 
+
 @triton.jit
 def _candidate_block_scores_kernel(
     logits_ptr,
@@ -185,6 +186,7 @@ def _candidate_lengths_kernel(
         tl.minimum(block_lens, topk_blocks) * BLOCK_SIZE,
         mask=mask,
     )
+
 
 @triton.jit
 def _map_compact_selection_kernel(

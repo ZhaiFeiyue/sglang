@@ -260,6 +260,7 @@ def accept_sampling(
     bonus = predicts[accept_pos].to(torch.int64)
     return correct_len, bonus, cap_trim_lens
 
+
 @triton.jit
 def _gather_two_level_bonus_kernel(
     accept_index_ptr,
@@ -1034,6 +1035,7 @@ def cap_correct_len(
     capped = torch.clamp(torch.minimum(correct_len, ell_r), min=0)
     cap_trim_lens = correct_len - capped
     return capped, cap_trim_lens
+
 
 @triton.jit
 def _cap_correct_len_kernel(

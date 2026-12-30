@@ -10,6 +10,7 @@ from typing import Sequence
 import torch
 import torch.nn.functional as F
 from torch import nn
+from sundial import sim
 
 from sglang.srt.configs.muse_spark import MuseSparkVisionConfig
 from sglang.srt.layers.attention.vision import (
@@ -154,6 +155,7 @@ def _pixel_shuffle_permutation(
     return order, offset + grid_h * grid_w
 
 
+@sim.real_tensor(sim.LAZY, "sglang.muse_vision_window")
 def _sparse_permutation(
     offset: int,
     grid_h: int,
@@ -643,8 +645,3 @@ __all__ = [
     "get_navit_patch_count",
     "get_navit_video_patch_count",
 ]
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-sim.real_tensor(sim.LAZY, "sglang.muse_vision_window", fn=_sparse_permutation)

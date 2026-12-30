@@ -38,6 +38,7 @@ import numpy as np
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 from sglang.kernels.ops.kvcache.cache_move import (
     copy_all_layer_kv_cache_func,
@@ -6950,6 +6951,3 @@ class UnlimitedOCRV2KVPool(MiniMaxSparseKVPool):
                 )
         if self.index_k_pool is not None:
             self.index_k_pool.move_k_cache(tgt_loc, src_loc)
-
-
-from sundial import sim  # sundial: at the end, so no @triton.jit line moves (the Triton cache key holds it)

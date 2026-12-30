@@ -5,6 +5,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
+
 @triton.jit
 def _prepare_dflash_mamba_commit_kernel(
     prefix_lens,
@@ -190,6 +191,7 @@ def _compute_dflash_accept_bonus_triton_unchecked(
         BLOCK_SIZE=block,
         num_warps=num_warps,
     )
+
 
 @triton.jit
 def _dflash_commit_block_kernel(
@@ -424,6 +426,7 @@ def _prepare_dflash_draft_block_unchecked(
         BLOCK_SIZE=block,
         num_warps=num_warps,
     )
+
 
 @triton.jit
 def _selector_walk_kernel(

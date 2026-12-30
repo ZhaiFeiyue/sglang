@@ -40,6 +40,7 @@ from typing import (
 import huggingface_hub
 import numpy as np
 import torch
+from sundial import sim
 
 from sglang.srt.constants import GIB_BYTES
 from sglang.srt.kernel_plugins.amd.binding import (
@@ -4460,7 +4461,3 @@ def get_model_loader(
         )
 
     return DefaultModelLoader(load_config)
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-

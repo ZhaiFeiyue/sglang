@@ -579,6 +579,7 @@ def decode_fp8_2buff_wo_a_mxfp8(
         q_kv_bounds=q_kv_bounds,
     )
 
+
 @triton.jit
 def _fill_compress_tail_kernel(
     indices_ptr,  # [*] int32 (out)
@@ -723,6 +724,7 @@ def _prefill_lengths_kernel(
         tl.store(prefix_len_ptr + t, prefix_swa_count + nc)
     else:
         tl.store(prefix_len_ptr + t, prefix_swa_count)
+
 
 @triton.jit
 def _build_prefill_indices_kernel(

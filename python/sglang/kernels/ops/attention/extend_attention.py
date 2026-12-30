@@ -226,6 +226,7 @@ def _compact_extend_q_tiles_per_head(
         return None
     return int(compact_tiles)
 
+
 @triton.jit
 def tanh(x):
     # Tanh is just a scaled sigmoid
@@ -1268,6 +1269,7 @@ def extend_attention_fwd(
         num_stages=num_stages,
         **extra_kargs,
     )
+
 
 @triton.jit
 def _fwd_kernel_unified(

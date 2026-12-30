@@ -5,6 +5,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Iterable, Optional
 
 import torch
+from sundial import sim
 
 from sglang.kernels.kernel_api_logging import debug_kernel_api
 from sglang.srt.environ import envs
@@ -504,9 +505,6 @@ class AttentionBackend(ABC):
     ) -> Optional[BaseIndexerMetadata]:
         """Get the indexer metadata. None means don't support indexer."""
         return None
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
 
 
 def _sim_attn_metadata(cls):

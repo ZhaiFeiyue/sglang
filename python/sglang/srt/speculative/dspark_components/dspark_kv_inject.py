@@ -1,6 +1,7 @@
 from typing import NamedTuple, Optional
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.speculative.dspark.dspark_attn_metadata import swa_ring_rows
 from sglang.kernels.ops.speculative.dspark.dspark_verify_window import (
@@ -63,6 +64,7 @@ class TargetHiddenKvInjector:
         physical ids for a fused draft, the virtual ids for a private one."""
         return plan.write_ids(self.draft_model_runner.runner_ids, cols=cols)
 
+    @sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject")
     def place_prefill(self, batch: ScheduleBatch) -> PrefillPlacement:
         """Where a prefill's target hidden goes in the draft pool. It reads
         scheduler-shared tables, so it runs before the target forward."""
@@ -125,6 +127,7 @@ class TargetHiddenKvInjector:
             )
         return PrefillPlacement(cache_loc, positions, state_slot, final_pos, swa_loc)
 
+    @sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject")
     def inject_prefill(
         self,
         placement: PrefillPlacement,
@@ -145,6 +148,7 @@ class TargetHiddenKvInjector:
             swa_loc=placement.swa_loc,
         )
 
+    @sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject")
     def inject_target_hidden(
         self,
         *,
@@ -282,6 +286,7 @@ class TargetHiddenKvInjector:
                 pool=pool,
             )
 
+    @sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject")
     def committed_swa_loc(
         self,
         *,
@@ -374,6 +379,7 @@ class TargetHiddenKvInjector:
             loc = torch.where(committed, loc, torch.full_like(loc, -1))
         return loc.to(torch.int32)
 
+    @sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject")
     @in_draft_model_scope
     def inject_ragged(
         self,
@@ -432,9 +438,3 @@ class TargetHiddenKvInjector:
             commit_lens=commit_lens,
             iteration_ids=iteration_ids,
         )
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-for _m in ("place_prefill", "inject_prefill", "inject_target_hidden", "committed_swa_loc", "inject_ragged"):
-    sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject", fn=getattr(TargetHiddenKvInjector, _m))

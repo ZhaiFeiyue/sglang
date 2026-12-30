@@ -17,6 +17,7 @@ import torch
 import triton
 import triton.language as tl
 from triton.language.extra import libdevice
+from sundial import sim
 
 from sglang.kernels.ops.speculative.dspark.markov_sample import (
     _markov_sample_finish_kernel,
@@ -287,6 +288,3 @@ def accept_sampling_sharded(
     )
     correct_len, cap_trim_lens, fixed = lens
     return correct_len, torch.where(fixed >= 0, fixed.long(), drawn), cap_trim_lens
-
-
-from sundial import sim  # sundial: at the end, so no @triton.jit line moves (the Triton cache key holds it)

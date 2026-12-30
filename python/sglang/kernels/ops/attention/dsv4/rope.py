@@ -70,6 +70,7 @@ def precompute_cos_sin_table(
     )
     return torch.view_as_real(freqs_cis).transpose(1, 2).reshape(seqlen, -1)
 
+
 @triton.jit
 def apply_rotary_emb_triton_kernel(
     x_ptr,
@@ -397,6 +398,7 @@ def apply_rotary_emb_triton(
         )
 
     return x
+
 
 @triton.jit
 def _fused_norm_rope_kernel(

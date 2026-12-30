@@ -10,6 +10,7 @@ import torch
 import triton
 import triton.language as tl
 from triton.language.extra import libdevice
+from sundial import sim
 
 from sglang.kernels.ops.attention.dsv4.fp4_rope_fake_quant import (
     rope_tail_fake_quant_fp4_row,
@@ -853,6 +854,7 @@ def aiter_fp4_paged_mqa_logits(
     return logits
 
 
+@sim.real_tensor(sim.NONE, "sglang.fp4_k_write_meta")
 def prepare_fp4_k_write_metadata(
     plan: Union[CompressorDecodePlan, CompressorPrefillPlan],
     out_loc: torch.Tensor,
@@ -1291,8 +1293,3 @@ def index_q_rope_pack_weights_flydsl(
         num_warps=4,
     )
     return q_fp4, q_scale, weights
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-sim.real_tensor(sim.NONE, "sglang.fp4_k_write_meta", fn=prepare_fp4_k_write_metadata)

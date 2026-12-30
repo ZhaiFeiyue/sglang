@@ -10,6 +10,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
+
 @triton.jit
 def _mask_indices_by_length_kernel(
     idx_ptr,
@@ -221,6 +222,7 @@ def low_ratio_compression_metadata(
     )
     return out
 
+
 @sim.kernel("sim::sglang::sparse_buffers_kernel")
 @triton.jit
 def _sparse_buffers_kernel(
@@ -344,6 +346,7 @@ def sparse_buffers(
         num_warps=4,
     )
     return out
+
 
 @triton.jit
 def _page_table_from_req_to_token_kernel(

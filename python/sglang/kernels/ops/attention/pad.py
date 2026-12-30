@@ -3,6 +3,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
+
 @triton.jit
 def pad_sequence_with_mask_kernel(
     input_ptr,  # (total_tokens, hidden)

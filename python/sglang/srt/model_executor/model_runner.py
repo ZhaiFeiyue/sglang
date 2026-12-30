@@ -1507,6 +1507,7 @@ class ModelRunner:
 
         warmup_bf16_gemms(self.model, max_m)
 
+    @sim.real_tensor(sim.NONE, "sglang.weights")
     def load_model(self):
         tic_total = time.perf_counter()
         before_avail_memory = get_available_gpu_memory(self.device, self.gpu_id)
@@ -3026,6 +3027,3 @@ def _gather_block_fp8_linear(layer: torch.nn.Module, group) -> torch.nn.Module:
     replica.quant_method = layer.quant_method
     layer.quant_method.process_weights_after_loading(replica)
     return replica
-
-
-sim.real_tensor(sim.NONE, "sglang.weights", fn=ModelRunner.load_model)

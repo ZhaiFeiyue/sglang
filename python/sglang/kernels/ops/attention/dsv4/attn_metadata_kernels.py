@@ -161,6 +161,7 @@ def expand_prefill_causally(
         req_pool_indices_repeated=req_pool_indices_repeated,
     )
 
+
 @sim.kernel("sim::sglang::expand_prefill_causally_kernel",
             value=("seq_lens_ptr", "seqext", "bs", "extend_seq_lens_ptr", 0))
 @triton.jit
@@ -320,6 +321,8 @@ def build_page_table_positions(
         page_table=page_table,
         swa_topk_lengths=swa_topk_lengths,
     )
+
+
 @triton.jit
 def _page_table_positions_kernel(
     req_to_token_ptr,

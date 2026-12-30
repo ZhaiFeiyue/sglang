@@ -848,6 +848,7 @@ def alloc_for_decode_default(batch: ScheduleBatch, token_per_req: int) -> torch.
 
     return out_cache_loc
 
+
 @sim.kernel("sim::sglang::assign_req_to_token_pool")
 @triton.jit
 def assign_req_to_token_pool(

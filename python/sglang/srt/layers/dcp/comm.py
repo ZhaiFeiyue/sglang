@@ -25,6 +25,7 @@ import logging
 from typing import Optional
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.attention.dcp_kernels import (
     CPTritonContext,
@@ -230,6 +231,7 @@ def all_gather_kv_cache_for_mha_chunk_extend(
     return kv_a.contiguous(), k_pe.contiguous()
 
 
+@sim.real_tensor(sim.LAZY, "sglang.dcp_gather")
 def all_gather_kv_cache_for_mha_extend(
     token_to_kv_pool,
     attn_mqa,
@@ -749,8 +751,3 @@ def _dcp_fi_a2a_lse_reduce(
         recv_output, recv_lse, is_lse_base_on_e=is_lse_base_on_e
     )
     return combined
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-sim.real_tensor(sim.LAZY, "sglang.dcp_gather", fn=all_gather_kv_cache_for_mha_extend)

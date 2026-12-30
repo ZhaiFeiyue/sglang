@@ -24,6 +24,7 @@ from typing import TYPE_CHECKING, Iterable, List, Optional
 import torch
 import torch.distributed
 import torch.nn.functional as F
+from sundial import sim
 
 from sglang.srt.runtime_context import (
     get_device,
@@ -296,6 +297,7 @@ class ExpertLocationMetadata:
         )
 
     @staticmethod
+    @sim.real_tensor(sim.HOST, "sglang.expert_location")
     def _init_raw(
         ep_size: int,
         physical_to_logical_map: torch.Tensor,
@@ -996,8 +998,3 @@ def compute_initial_expert_location_metadata(
         raise NotImplementedError(
             f"Unknown init_expert_location format ({list(data_dict.keys())=})"
         )
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-sim.real_tensor(sim.HOST, "sglang.expert_location", fn=ExpertLocationMetadata._init_raw)

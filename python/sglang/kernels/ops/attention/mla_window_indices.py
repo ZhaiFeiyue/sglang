@@ -30,6 +30,7 @@ def mla_window_top_k(window_left: int, dcp_size: int) -> int:
     owned = -(-(window_left + 1) // dcp_size)
     return -(-owned // 4) * 4
 
+
 @sim.kernel(value=("positions_ptr", "positions", "positions_ptr.0", "width", 0))
 @triton.jit
 def _mla_window_sparse_indices_kernel(

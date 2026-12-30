@@ -255,6 +255,7 @@ def _extract_kv_strides(buf, page_size: int):
     tok_stride = slot_stride
     return slot_stride, head_stride, page_stride, tok_stride
 
+
 @triton.jit
 def tanh(x):
     # Tanh is just a scaled sigmoid
@@ -555,6 +556,7 @@ def _decode_att_m_fwd(
         uneven_batch=uneven_batch,
         ROTATE_BATCH=_rotate_batch(batch, uneven_batch),
     )
+
 
 @sim.kernel(value=("kv_indptr", "indptr", "Q.0", "1", 1))
 @triton.jit
@@ -1025,6 +1027,7 @@ def _decode_grouped_att_m_fwd(
         and _v_tokens_last(batch=batch, kv_dtype=v_buffer.dtype, head_dim=Lv),
         **extra_kargs,
     )
+
 
 @triton.jit
 def _fwd_kernel_stage2(

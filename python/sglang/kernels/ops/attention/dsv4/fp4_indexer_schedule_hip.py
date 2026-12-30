@@ -39,6 +39,7 @@ MAX_FUSED_ROWS = 4096
 # up to a multiple of 4, plus 4 more for the scheduler's one-chunk lookahead.
 _PT_BLOCK = 256
 
+
 @triton.jit
 def _pad_page_table_tile(
     src_ptr,
@@ -146,6 +147,7 @@ def _prefill_schedule_prep_kernel(
             w_dst,
             PT_BLOCK,
         )
+
 
 @triton.jit
 def _pad_page_table_kernel(

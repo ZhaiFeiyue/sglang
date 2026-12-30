@@ -11,6 +11,7 @@ _MIN_BATCH_SCAN_WIDTH = 64
 def batch_scan_width(bs: int) -> int:
     return max(1 << max(bs - 1, 0).bit_length(), _MIN_BATCH_SCAN_WIDTH)
 
+
 @sim.kernel("sim::sglang::get_and_clear_swa_pages_kernel")
 @triton.jit(
     do_not_specialize=["num_pages", "full_page_representatives", "index_stride"]
@@ -111,6 +112,7 @@ def get_and_clear_swa_pages(
             block_offsets,
         )
     return swa_pages, peers_mapped, page_mappings_valid
+
 
 # free_page_ptr aliases self.free_pages, which the paged allocator re-slices
 # after every allocation (self.free_pages = self.free_pages[num_new_pages:]).
@@ -215,6 +217,7 @@ def alloc_extend_kernel(
         start_loc * page_size + offset_one_page,
         mask=offset_one_page < num_part3,
     )
+
 
 # Same free_page_ptr alignment rationale as alloc_extend_kernel above.
 @sim.kernel("sim::sglang::alloc_decode_kernel")

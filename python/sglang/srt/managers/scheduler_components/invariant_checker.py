@@ -17,6 +17,7 @@ from typing import (
 )
 
 import torch
+from sundial import sim
 
 from sglang.srt.environ import envs
 from sglang.srt.layers.cp.base import get_cp_strategy, is_cp_sharded_padded
@@ -444,6 +445,7 @@ class SchedulerInvariantChecker:
                 Severity.LEAK, f"Window Pool Mem Leak Detected! {window_leaks}"
             )
 
+    @sim.real_tensor(sim.HOST, "sglang.kv_check")
     def _check_kv_page_invariants(self):
         """committed<=allocated for every req/slot, and no double free:
           A. no owner references a page that is in the free pool (use-after-free).
@@ -556,6 +558,7 @@ class SchedulerInvariantChecker:
                 "pool-bytes memory leak detected! " + "\n".join(byte_violations),
             )
 
+    @sim.real_tensor(sim.HOST, "sglang.kv_check")
     def _check_req_pool(self):
         pool = self.req_to_token_pool
         session_req_count = self.pool_stats_observer.session_held_req_count()
@@ -609,6 +612,7 @@ class SchedulerInvariantChecker:
             f"total_size={pool.size}\n"
         )
 
+    @sim.real_tensor(sim.HOST, "sglang.kv_check")
     def _check_all_pools(
         self, ps: PoolStats, uncached: int = 0
     ) -> Tuple[bool, List[str]]:
@@ -755,6 +759,7 @@ class SchedulerInvariantChecker:
                 f"Requests processed by a step they were not launched in: {uncounted}",
             )
 
+    @sim.real_tensor(sim.HOST, "sglang.kv_check")
     def _check_tree_cache(self):
         ps = self.pool_stats_observer.get_pool_stats()
         if self.tree_cache.supports_prefix_sharing() and (
@@ -800,9 +805,3 @@ def create_scheduler_watchdog(
         dump_info=dump_info,
         before_crash=scheduler.dump_requests_before_crash,
     )
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
-for _m in ("_check_kv_page_invariants", "_check_all_pools", "_check_req_pool", "_check_tree_cache"):
-    sim.real_tensor(sim.HOST, "sglang.kv_check", fn=getattr(SchedulerInvariantChecker, _m))

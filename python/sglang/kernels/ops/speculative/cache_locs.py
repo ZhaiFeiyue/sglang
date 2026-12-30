@@ -39,6 +39,7 @@ def _get_oot_speculative_cache_locs_fn() -> Callable[..., torch.Tensor] | None:
         return None
     return current_platform.get_speculative_cache_locs_fn()
 
+
 @sim.kernel("sim::sglang::assign_draft_cache_locs_contiguous")
 @triton.jit(do_not_specialize=["BS"])
 def assign_draft_cache_locs_contiguous(
@@ -122,6 +123,7 @@ def assign_draft_cache_locs_contiguous_func(
         WRITE_POSITIONS=positions is not None,
         WRITE_MROPE=mrope is not None,
     )
+
 
 @triton.jit
 def _translate_token_ids(ids, v2p, mask, page_size: tl.constexpr):
@@ -309,6 +311,7 @@ def generate_draft_decode_kv_indices(
             pos_vals = tl.minimum(pos_vals, window_size + sink_size)
         base = tl.sum(pos_vals)
         tl.store(kv_indptr + zid, base + zid * iters)
+
 
 @triton.jit
 def generate_draft_decode_window_kv_indices(

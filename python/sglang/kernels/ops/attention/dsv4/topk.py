@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import Optional
 
 import torch
+from sundial import sim
 
 from sglang.kernels.arch import current_arch
 from sglang.kernels.jit.utils import (
@@ -518,7 +519,3 @@ def topk_transform_sparse(
     topk_transform_bf16_small(
         logits, valid_lens, blocks, out_indices, CANDIDATE_BLOCK_SIZE
     )
-
-
-from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
-
