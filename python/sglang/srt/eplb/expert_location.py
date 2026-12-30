@@ -996,3 +996,8 @@ def compute_initial_expert_location_metadata(
         raise NotImplementedError(
             f"Unknown init_expert_location format ({list(data_dict.keys())=})"
         )
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+sim.real_tensor(sim.HOST, "sglang.expert_location", fn=ExpertLocationMetadata._init_raw)

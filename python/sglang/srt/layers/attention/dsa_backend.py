@@ -6001,3 +6001,8 @@ class DeepseekSparseAttnMultiStepBackend:
     def init_forward_metadata_in_graph(self, forward_batch: ForwardBatch) -> None:
         for i in range(self.speculative_num_steps - 1):
             self.attn_backends[i].init_forward_metadata_in_graph(forward_batch)
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+sim.real_tensor(sim.HOST, "sglang.dsa_indexer_k_bounds", fn=DeepseekSparseAttnBackend._cal_indexer_k_start_end)

@@ -48,6 +48,7 @@ from typing import TYPE_CHECKING, List, Optional
 
 import numpy as np
 import torch
+from sundial import sim
 
 from sglang.srt.mem_cache.allocator.base import BaseTokenToKVPoolAllocator
 from sglang.srt.mem_cache.allocator.paged import PagedTokenToKVPoolAllocator
@@ -104,7 +105,7 @@ class PageInterleavePoolAllocator(PagedTokenToKVPoolAllocator):
         # l % shard_size == r, ascending — exactly rank r's free physical
         # pages 1..pages_per_rank at local page l // shard_size.
         pages_per_rank = self.num_pages // self.shard_size
-        self.class_free_pages: List[torch.Tensor] = [
+        with sim.real_tensor(sim.DEVICE, "kv_free"): self.class_free_pages: List[torch.Tensor] = [
             torch.arange(1, pages_per_rank + 1, dtype=torch.int64, device=self.device)
             * self.shard_size
             + r

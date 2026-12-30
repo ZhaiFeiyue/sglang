@@ -44,6 +44,7 @@ from typing import (
 import msgspec
 import numpy as np
 import torch
+from sundial import sim
 import torch.distributed as dist
 
 from sglang.srt.configs.mamba_utils import Mamba2CacheParams
@@ -279,7 +280,7 @@ class DecodeReqToTokenPool:
         self._alloc_size = size + pre_alloc_size + 1
         self.device = device
         self.pre_alloc_size = pre_alloc_size
-        with memory_saver_adapter.region(tag=GPU_MEMORY_TYPE_KV_CACHE):
+        with memory_saver_adapter.region(tag=GPU_MEMORY_TYPE_KV_CACHE), sim.real_tensor(sim.DEVICE, "req_to_token"):
             self.req_to_token = torch.zeros(
                 (self._alloc_size, row_width),
                 dtype=torch.int32,

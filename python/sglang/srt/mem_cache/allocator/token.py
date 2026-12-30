@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import torch
+from sundial import sim
 
 from sglang.srt.mem_cache.allocator.base import BaseTokenToKVPoolAllocator
 
@@ -41,7 +42,7 @@ class TokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
 
     def clear(self):
         # The padded slot 0 is used for writing dummy outputs from padded tokens.
-        self.free_pages = torch.arange(
+        with sim.real_tensor(sim.DEVICE, "kv_free"): self.free_pages = torch.arange(
             1, self.size + 1, dtype=torch.int64, device=self.device
         )
         self.free_group = None

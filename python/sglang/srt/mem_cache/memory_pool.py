@@ -502,7 +502,7 @@ class ReqToTokenPool:
         # req_pool_indices to 0, so dummy reads/writes land here harmlessly.
         self._alloc_size = size + 1
         self.device = device
-        with memory_saver_adapter.region(GPU_MEMORY_TYPE_KV_CACHE):
+        with memory_saver_adapter.region(GPU_MEMORY_TYPE_KV_CACHE), sim.real_tensor(sim.DEVICE, "req_to_token"):
             self.req_to_token = torch.zeros(
                 (self._alloc_size, row_width), dtype=torch.int32, device=device
             )
@@ -6950,3 +6950,6 @@ class UnlimitedOCRV2KVPool(MiniMaxSparseKVPool):
                 )
         if self.index_k_pool is not None:
             self.index_k_pool.move_k_cache(tgt_loc, src_loc)
+
+
+from sundial import sim  # sundial: at the end, so no @triton.jit line moves (the Triton cache key holds it)

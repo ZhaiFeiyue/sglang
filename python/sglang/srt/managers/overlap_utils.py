@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any, Optional, Sequence
 
 import msgspec
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.speculative.gather_spec_extras import gather_spec_extras
 from sglang.srt.environ import envs
@@ -400,6 +401,8 @@ class FutureMap:
             and _offered_relay.new_seq_lens.shape[0] == self.req_pool_size
         ):
             self._adopt_relay(_offered_relay)
+        sim.real_tensor(sim.DEVICE, self.new_seq_lens_buf, "future_map")
+        sim.real_tensor(sim.DEVICE, self.output_tokens_buf, "future_map")
 
     def _adopt_relay(self, relay: FutureRelayBuffers) -> None:
         if _DEBUG_ASSERT:

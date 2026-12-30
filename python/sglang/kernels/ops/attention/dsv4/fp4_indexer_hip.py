@@ -1291,3 +1291,8 @@ def index_q_rope_pack_weights_flydsl(
         num_warps=4,
     )
     return q_fp4, q_scale, weights
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+sim.real_tensor(sim.NONE, "sglang.fp4_k_write_meta", fn=prepare_fp4_k_write_metadata)

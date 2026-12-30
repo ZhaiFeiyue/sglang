@@ -105,6 +105,10 @@ class AttentionBackend(ABC):
     those must migrate to ``init_forward_metadata_out_graph(fb, in_capture)``.
     """
 
+    def __init_subclass__(cls, **kwargs):
+        super().__init_subclass__(**kwargs)
+        _sim_attn_metadata(cls)   # sundial: the metadata methods of each backend in a LAZY scope
+
     # Whether extend metadata covers the rows MLP sync pads the batch to, so
     # attention takes the padded queries rather than only the real rows.
     plans_padded_extend_rows: bool = False
@@ -500,3 +504,24 @@ class AttentionBackend(ABC):
     ) -> Optional[BaseIndexerMetadata]:
         """Get the indexer metadata. None means don't support indexer."""
         return None
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+
+def _sim_attn_metadata(cls):
+    """sundial: the attention metadata methods that cls defines itself run in a LAZY scope (sim only)"""
+    for m in (
+        "__init__", "init_cuda_graph_state", "init_forward_metadata", "init_forward_metadata_capture_cuda_graph",
+        "init_forward_metadata_replay_cuda_graph", "init_forward_metadata_in_graph",
+        "init_forward_metadata_out_graph", "init_forward_metadata_capture_cpu_graph",
+        "init_forward_metadata_for_breakable_cuda_graph_capture",
+        "prepare_forward_metadata_for_breakable_cuda_graph_replay",
+        "init_forward_metadata_replay_cuda_graph_from_precomputed", "init_prefill_graph_metadata",
+        "init_mha_chunk_metadata",
+    ):
+        if m in vars(cls):
+            sim.real_tensor(sim.LAZY, "sglang.attn_metadata", fn=vars(cls)[m])
+
+
+_sim_attn_metadata(AttentionBackend)

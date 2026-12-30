@@ -22,6 +22,7 @@ from typing import Optional, Protocol, Tuple
 import msgspec
 import numpy as np
 import torch
+from sundial import sim
 from torch import nn
 
 from sglang.kernels.ops.communication.engram_gather_peer import engram_gather_peer
@@ -835,30 +836,31 @@ class _HostTable:
         self.group = group
         self.dirty = False
         per_node = replication == EngramReplication.PER_NODE
-        if per_node:
-            self.fd = self._open_shared_fd(nbytes, name)
-            self.mm = mmap.mmap(
-                self.fd,
-                nbytes,
-                flags=mmap.MAP_SHARED,
-                prot=mmap.PROT_READ | mmap.PROT_WRITE,
-            )
-        else:
-            self.fd = None
-            self.mm = mmap.mmap(
-                -1,
-                nbytes,
-                flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS,
-                prot=mmap.PROT_READ | mmap.PROT_WRITE,
-            )
-        # Advisory before the first touch: pages are allocated huge at fault time.
-        self.mm.madvise(mmap.MADV_HUGEPAGE)
-        self.bytes = torch.frombuffer(self.mm, dtype=torch.uint8)
-        if not per_node:
-            # Cached checkpoint pages, left by a previous server or by the loader,
-            # make the 512 MiB huge-page faults fall back, so empty them first.
-            _drop_page_cache_once("before pre-faulting the per-rank shard")
-            np.frombuffer(self.mm, dtype=np.uint8)[:: mmap.PAGESIZE] = 0
+        with sim.real_tensor(sim.NONE, "sglang.engram_host_table"):
+            if per_node:
+                self.fd = self._open_shared_fd(nbytes, name)
+                self.mm = mmap.mmap(
+                    self.fd,
+                    nbytes,
+                    flags=mmap.MAP_SHARED,
+                    prot=mmap.PROT_READ | mmap.PROT_WRITE,
+                )
+            else:
+                self.fd = None
+                self.mm = mmap.mmap(
+                    -1,
+                    nbytes,
+                    flags=mmap.MAP_PRIVATE | mmap.MAP_ANONYMOUS,
+                    prot=mmap.PROT_READ | mmap.PROT_WRITE,
+                )
+            # Advisory before the first touch: pages are allocated huge at fault time.
+            self.mm.madvise(mmap.MADV_HUGEPAGE)
+            self.bytes = torch.frombuffer(self.mm, dtype=torch.uint8)
+            if not per_node:
+                # Cached checkpoint pages, left by a previous server or by the loader,
+                # make the 512 MiB huge-page faults fall back, so empty them first.
+                _drop_page_cache_once("before pre-faulting the per-rank shard")
+                np.frombuffer(self.mm, dtype=np.uint8)[:: mmap.PAGESIZE] = 0
         if per_node:
             # Every rank holds the fd before rank 0 continues; the /proc path only
             # resolves while rank 0 keeps its descriptor.

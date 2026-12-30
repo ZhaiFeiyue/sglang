@@ -749,3 +749,8 @@ def _dcp_fi_a2a_lse_reduce(
         recv_output, recv_lse, is_lse_base_on_e=is_lse_base_on_e
     )
     return combined
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+sim.real_tensor(sim.LAZY, "sglang.dcp_gather", fn=all_gather_kv_cache_for_mha_extend)

@@ -5,6 +5,7 @@ import os
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.memory.small_copy import try_small_copy
 from sglang.kernels.ops.speculative.cache_locs import (
@@ -643,6 +644,9 @@ class DFlashWorkerV2(BaseSpecWorker):
             )
         self._draft_worker = bundle.draft_worker
         self.draft_model_runner = bundle.draft_model_runner
+        if self.use_compact_draft_cache and self.draft_model_runner is not None:   # sundial: written by a
+            sim.real_tensor(sim.NONE, self.draft_model_runner.req_to_token_pool.req_to_token,   # fake kernel
+                            "sglang.dflash_draft_rows")
         self._draft_compact_page_size = self._compact_draft_alignment_for_backend(
             self.page_size,
             bundle.resolved_attention_backend,

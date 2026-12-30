@@ -125,6 +125,8 @@ def topk_transform_paged(
     page_size: int,
     out_raw_indices: Optional[torch.Tensor] = None,
 ) -> None:
+    if out_raw_indices is not None:   # sundial: read by kernels only
+        sim.real_tensor(sim.NONE, out_raw_indices, "sglang.dsv4_raw_indices")
     if is_hip_runtime():
         torch.ops.sgl_kernel.deepseek_v4_topk_transform_512(
             scores, seq_lens, page_tables, out_page_indices, page_size, out_raw_indices
@@ -362,6 +364,8 @@ def topk_transform_paged_v2(
     DSA decode context-parallel top-k relies on it). The same holds for
     the candidates and packed entry points.
     """
+    if out_raw_indices is not None:   # sundial: read by kernels only
+        sim.real_tensor(sim.NONE, out_raw_indices, "sglang.dsv4_raw_indices")
     if is_xpu():
         if out_raw_indices is not None:
             topk_transform_paged(
@@ -514,3 +518,7 @@ def topk_transform_sparse(
     topk_transform_bf16_small(
         logits, valid_lens, blocks, out_indices, CANDIDATE_BLOCK_SIZE
     )
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+

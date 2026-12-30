@@ -432,3 +432,9 @@ class TargetHiddenKvInjector:
             commit_lens=commit_lens,
             iteration_ids=iteration_ids,
         )
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+for _m in ("place_prefill", "inject_prefill", "inject_target_hidden", "committed_swa_loc", "inject_ragged"):
+    sim.real_tensor(sim.NONE, "sglang.dspark_kv_inject", fn=getattr(TargetHiddenKvInjector, _m))

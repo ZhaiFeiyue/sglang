@@ -25,6 +25,7 @@ from __future__ import annotations
 from typing import Iterator, Optional
 
 import torch
+from sundial import sim
 
 
 class MambaSlotAllocator:
@@ -92,6 +93,6 @@ class MambaSlotAllocator:
 
     def clear(self):
         # Slot 0 is reserved as a dummy write target for padded tokens.
-        self.free_slots = torch.arange(
+        with sim.real_tensor(sim.DEVICE, "mamba_free"): self.free_slots = torch.arange(
             1, self.size + 1, dtype=torch.int64, device=self.device
         )

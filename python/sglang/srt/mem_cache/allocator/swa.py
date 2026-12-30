@@ -2,6 +2,7 @@ import logging
 from typing import Dict, Optional, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.memory.allocator import get_and_clear_swa_pages
 from sglang.srt.mem_cache.allocator.base import BaseTokenToKVPoolAllocator
@@ -107,7 +108,7 @@ class SWATokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
             )
         # Trailing -1: a last_loc of -1 (no prefix) indexes it, so alloc_extend and
         # alloc_decode see -1 on the SWA side as well.
-        self.full_to_swa_index_mapping = torch.cat(
+        with sim.real_tensor(sim.DEVICE, "kv_free"): self.full_to_swa_index_mapping = torch.cat(
             [
                 torch.zeros(
                     size + self.page_size,
@@ -824,7 +825,7 @@ class PureSWATokenToKVPoolAllocator(SWATokenToKVPoolAllocator):
         )
         self.full_attn_allocator = self.swa_attn_allocator
 
-        self.full_to_swa_index_mapping = torch.cat(
+        with sim.real_tensor(sim.DEVICE, "kv_free"): self.full_to_swa_index_mapping = torch.cat(
             [
                 torch.arange(size_swa + page_size, dtype=torch.int64, device=device),
                 torch.tensor([-1], dtype=torch.int64, device=device),

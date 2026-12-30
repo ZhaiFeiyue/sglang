@@ -18,6 +18,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.memory.allocator import (
     alloc_decode_kernel,
@@ -435,7 +436,7 @@ class PagedTokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
 
     def clear(self):
         # The padded slot 0 is used for writing dummy outputs from padded tokens.
-        self.free_pages = torch.arange(
+        with sim.real_tensor(sim.DEVICE, "kv_free"): self.free_pages = torch.arange(
             1, self.num_pages + 1, dtype=torch.int64, device=self.device
         )
         self.free_group = None

@@ -643,3 +643,8 @@ __all__ = [
     "get_navit_patch_count",
     "get_navit_video_patch_count",
 ]
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+sim.real_tensor(sim.LAZY, "sglang.muse_vision_window", fn=_sparse_permutation)

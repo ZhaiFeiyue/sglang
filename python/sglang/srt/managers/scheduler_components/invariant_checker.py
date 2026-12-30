@@ -800,3 +800,9 @@ def create_scheduler_watchdog(
         dump_info=dump_info,
         before_crash=scheduler.dump_requests_before_crash,
     )
+
+
+from sundial import sim  # noqa: E402  (sundial: at the end of the file, rule 1.18)
+
+for _m in ("_check_kv_page_invariants", "_check_all_pools", "_check_req_pool", "_check_tree_cache"):
+    sim.real_tensor(sim.HOST, "sglang.kv_check", fn=getattr(SchedulerInvariantChecker, _m))
