@@ -40,7 +40,6 @@ from typing import (
 import huggingface_hub
 import numpy as np
 import torch
-from sundial import sim
 
 from sglang.srt.constants import GIB_BYTES
 from sglang.srt.kernel_plugins.amd.binding import (
@@ -78,6 +77,7 @@ from huggingface_hub import HfApi, hf_hub_download
 from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import SAFE_WEIGHTS_INDEX_NAME
+from sundial import sim
 
 from sglang.srt.configs.load_config import LoadConfig, LoadFormat
 from sglang.srt.configs.shared_experts import SharedExpertsConfig
