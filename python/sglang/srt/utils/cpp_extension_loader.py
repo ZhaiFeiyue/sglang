@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any, Iterator, Sequence
 
 import torch
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -113,6 +114,7 @@ def _extension_build_lock(build_directory: Path) -> Iterator[None]:
             fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
 
 
+@sim.sglang.jit_loader
 def load_extension_with_recovery(
     name: str,
     sources: Sequence[str],

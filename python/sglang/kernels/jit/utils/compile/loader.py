@@ -12,6 +12,7 @@ import uuid
 from typing import TYPE_CHECKING, List, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.jit.utils.arch import (
     CudaArchPolicy,
@@ -60,6 +61,7 @@ _TRACE_FLAGS = {
 # spurious "Dynamo does not know how to trace the builtin `posix.lstat`" graph
 # breaks. The load happens once and is memoized, so keep it out of the graph.
 @_DISABLE_TORCH_COMPILE
+@sim.sglang.jit_loader
 def load_jit(
     *args: str,
     cpp_files: List[str] | None = None,
