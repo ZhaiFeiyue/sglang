@@ -160,7 +160,7 @@ def candidate_block_scores(
     return scores
 
 
-@sim.kernel("sglang/libsglang_kh.so", "candidate_lengths_kernel")
+@sim.kernel("sglang::candidate_lengths_kernel")
 @triton.jit
 def _candidate_lengths_kernel(
     seq_lens_ptr,
@@ -434,7 +434,7 @@ def topk_within_candidate_blocks_hip(
     )
 
 
-@sim.kernel("sglang/libsglang_kh.so", "candidate_page8_table_kernel")
+@sim.kernel("sglang::candidate_page8_table_kernel")
 @triton.jit
 def _candidate_page8_table_kernel(
     ids_ptr,

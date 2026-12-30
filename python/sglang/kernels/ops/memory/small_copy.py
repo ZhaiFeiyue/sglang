@@ -3,7 +3,7 @@ import triton
 import triton.language as tl
 from sundial import sim
 
-@sim.kernel("sglang/libsglang_kh.so", "small_copy_kernel")
+@sim.kernel("sglang::small_copy_kernel")
 @triton.jit(
     do_not_specialize=["sizes", "cols", "source_strides", "dest_strides"],
     do_not_specialize_on_alignment=["sizes", "cols", "source_strides", "dest_strides"],

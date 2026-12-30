@@ -27,7 +27,7 @@ def _jit_clamp_position_module(dtype: torch.dtype) -> Module:
     )
 
 
-@sim.kernel("sglang/libsglang_kh.so", "clamp_position_cuda")
+@sim.kernel("sglang::clamp_position_cuda")
 def clamp_position_cuda(seq_lens: torch.Tensor) -> torch.Tensor:
     """Compute positions = clamp(seq_lens - 1, min=0) on CUDA.
 

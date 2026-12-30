@@ -39,7 +39,7 @@ def _get_oot_speculative_cache_locs_fn() -> Callable[..., torch.Tensor] | None:
         return None
     return current_platform.get_speculative_cache_locs_fn()
 
-@sim.kernel("sglang/libsglang_kh.so", "assign_draft_cache_locs_contiguous")
+@sim.kernel("sglang::assign_draft_cache_locs_contiguous")
 @triton.jit(do_not_specialize=["BS"])
 def assign_draft_cache_locs_contiguous(
     req_pool_indices,
@@ -157,7 +157,7 @@ def _load_token_ids(
     return ids
 
 
-@sim.kernel("sglang/libsglang_kh.so", "generate_draft_decode_kv_indices__v2")
+@sim.kernel("sglang::generate_draft_decode_kv_indices__v2")
 @triton.jit
 def generate_draft_decode_kv_indices(
     req_pool_indices,
@@ -542,7 +542,7 @@ def assign_extend_cache_locs(
         save_offset += BLOCK_SIZE
 
 
-@sim.kernel("sglang/libsglang_kh.so", "assign_extend_cache_locs_uniform__v2")
+@sim.kernel("sglang::assign_extend_cache_locs_uniform__v2")
 @triton.jit
 def assign_extend_cache_locs_uniform(
     req_pool_indices,

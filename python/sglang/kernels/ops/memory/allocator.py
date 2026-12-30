@@ -11,7 +11,7 @@ _MIN_BATCH_SCAN_WIDTH = 64
 def batch_scan_width(bs: int) -> int:
     return max(1 << max(bs - 1, 0).bit_length(), _MIN_BATCH_SCAN_WIDTH)
 
-@sim.kernel("sglang/libsglang_kh.so", "get_and_clear_swa_pages_kernel")
+@sim.kernel("sglang::get_and_clear_swa_pages_kernel")
 @triton.jit(
     do_not_specialize=["num_pages", "full_page_representatives", "index_stride"]
 )
@@ -122,7 +122,7 @@ def get_and_clear_swa_pages(
 # pays an extra ~100ms JIT for that kernel variant. do_not_specialize skips
 # that specialization so only one kernel is ever compiled; the perf cost is
 # negligible (this kernel runs in ~10us and only loads ~4KB through this ptr).
-@sim.kernel("sglang/libsglang_kh.so", "alloc_extend_kernel__v3")
+@sim.kernel("sglang::alloc_extend_kernel__v3")
 @triton.jit(do_not_specialize=["free_page_ptr"])
 def alloc_extend_kernel(
     pre_lens_ptr,
@@ -217,7 +217,7 @@ def alloc_extend_kernel(
     )
 
 # Same free_page_ptr alignment rationale as alloc_extend_kernel above.
-@sim.kernel("sglang/libsglang_kh.so", "alloc_decode_kernel__v2")
+@sim.kernel("sglang::alloc_decode_kernel__v2")
 @triton.jit(do_not_specialize=["free_page_ptr", "swa_free_page_ptr"])
 def alloc_decode_kernel(
     seq_lens_ptr,

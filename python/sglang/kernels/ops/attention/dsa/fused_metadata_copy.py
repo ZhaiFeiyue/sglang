@@ -197,7 +197,7 @@ def fused_metadata_copy_cuda(
     )
 
 
-@sim.kernel("sglang/libsglang_kh.so", "fused_metadata_copy_multi_cuda")
+@sim.kernel("sglang::fused_metadata_copy_multi_cuda")
 def fused_metadata_copy_multi_cuda(
     cache_seqlens_src: torch.Tensor,
     cu_seqlens_k_src: torch.Tensor,

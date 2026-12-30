@@ -690,7 +690,7 @@ def build_decode_streams(
 # ---------------------------------------------------------------------------
 # Prefill index builder (ragged-packed: paged prefix + flat extend)
 # ---------------------------------------------------------------------------
-@sim.kernel("sglang/libsglang_kh.so", "prefill_lengths_kernel")
+@sim.kernel("sglang::prefill_lengths_kernel")
 @triton.jit
 def _prefill_lengths_kernel(
     positions_ptr,  # [T] int

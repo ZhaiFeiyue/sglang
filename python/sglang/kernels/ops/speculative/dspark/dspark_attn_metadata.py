@@ -173,7 +173,7 @@ def compute_dspark_window_gather(
         invalid=invalid,
     )
 
-@sim.kernel("sglang/libsglang_kh.so", "window_gather_kernel__v2",
+@sim.kernel("sglang::window_gather_kernel__v2",
             value=("seq_lens_casual_ptr", "causal", "seq_lens_casual_ptr.0", "block_size", 1))
 @triton.jit
 def _window_gather_kernel(

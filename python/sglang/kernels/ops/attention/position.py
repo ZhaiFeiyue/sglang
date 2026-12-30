@@ -29,7 +29,7 @@ def compute_position_triton(
 
     return positions, extend_start_loc
 
-@sim.kernel("sglang/libsglang_kh.so", "compute_position_kernel")
+@sim.kernel("sglang::compute_position_kernel")
 @triton.jit
 def compute_position_kernel(
     positions,

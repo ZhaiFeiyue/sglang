@@ -25,7 +25,7 @@ def _v2p_args(v2p: Optional[torch.Tensor], dummy: torch.Tensor):
     return v2p, v2p.shape[0], True
 
 
-@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_decode_metadata_kernel__v2")
+@sim.kernel("sglang::fused_dsa_decode_metadata_kernel__v2")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -237,7 +237,7 @@ def fused_dsa_decode_metadata(
         BLOCK_N=block_n,
     )
 
-@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_target_verify_metadata_kernel__v3",
+@sim.kernel("sglang::fused_dsa_target_verify_metadata_kernel__v3",
             value=("seq_lens", "seqlen", "bs", "next_n", 1, "pre"))
 @triton.jit(
     do_not_specialize=[
@@ -498,7 +498,7 @@ def fused_dsa_target_verify_metadata(
         BLOCK_EXPANDED=block_expanded,
         BLOCK_N=block_n,
     )
-@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_draft_extend_metadata_kernel__v2")
+@sim.kernel("sglang::fused_dsa_draft_extend_metadata_kernel__v2")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",

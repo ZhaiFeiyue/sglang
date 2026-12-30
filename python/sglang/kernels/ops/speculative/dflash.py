@@ -56,7 +56,7 @@ def _prepare_dflash_mamba_commit(
         )
 
 
-@sim.kernel("sglang/libsglang_kh.so", "dflash_accept_bonus_contig_kernel")
+@sim.kernel("sglang::dflash_accept_bonus_contig_kernel")
 @triton.jit
 def _dflash_accept_bonus_contig_kernel(
     candidates_ptr,
@@ -319,7 +319,7 @@ def dflash_chain_accept_indices(
     return accept_indices
 
 
-@sim.kernel("sglang/libsglang_kh.so", "prepare_dflash_draft_block_contig_kernel")
+@sim.kernel("sglang::prepare_dflash_draft_block_contig_kernel")
 @triton.jit
 def _prepare_dflash_draft_block_contig_kernel(
     bonus_tokens_ptr,

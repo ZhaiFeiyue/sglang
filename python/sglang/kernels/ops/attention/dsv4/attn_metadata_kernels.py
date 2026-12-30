@@ -161,7 +161,7 @@ def expand_prefill_causally(
         req_pool_indices_repeated=req_pool_indices_repeated,
     )
 
-@sim.kernel("sglang/libsglang_kh.so", "expand_prefill_causally_kernel",
+@sim.kernel("sglang::expand_prefill_causally_kernel",
             value=("seq_lens_ptr", "seqext", "bs", "extend_seq_lens_ptr", 0))
 @triton.jit
 def _expand_prefill_causally_kernel(

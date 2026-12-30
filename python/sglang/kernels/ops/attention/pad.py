@@ -324,7 +324,7 @@ def unpad_draft_extend_output(
     return output[:total_tokens, :, :]
 
 
-@sim.kernel("sglang/libsglang_kh.so", "seqlens_expand_kernel")
+@sim.kernel("sglang::seqlens_expand_kernel")
 @triton.jit
 def seqlens_expand_kernel(
     extend_seq_lens_ptr,  # [N]
