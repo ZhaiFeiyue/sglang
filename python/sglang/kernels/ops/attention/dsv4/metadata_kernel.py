@@ -66,8 +66,7 @@ def fill_all_compressed_indices(
     )
 
 
-@sim.kernel("sim::sglang::init_compressed_attn_metadata_kernel",
-            value=("seq_lens_ptr", "causal", "bs", "width", 1))
+@sim.kernel("sim::sglang::init_compressed_attn_metadata_kernel")
 @triton.jit(do_not_specialize=["bs", "num_write_tokens", "c128_cur_max_seq_len"])
 def _init_compressed_attn_metadata_kernel(
     seq_lens_ptr,

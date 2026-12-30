@@ -174,8 +174,7 @@ def compute_dspark_window_gather(
     )
 
 
-@sim.kernel("sim::sglang::window_gather_kernel",
-            value=("seq_lens_casual_ptr", "causal", "seq_lens_casual_ptr.0", "block_size", 1))
+@sim.kernel("sim::sglang::window_gather_kernel")
 @triton.jit
 def _window_gather_kernel(
     seq_lens_casual_ptr,

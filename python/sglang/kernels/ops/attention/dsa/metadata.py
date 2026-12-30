@@ -239,8 +239,7 @@ def fused_dsa_decode_metadata(
     )
 
 
-@sim.kernel("sim::sglang::fused_dsa_target_verify_metadata_kernel",
-            value=("seq_lens", "seqlen", "bs", "next_n", 1, "pre"))
+@sim.kernel("sim::sglang::fused_dsa_target_verify_metadata_kernel")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",

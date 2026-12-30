@@ -21,7 +21,6 @@ from typing import Optional, Tuple
 import torch
 import triton
 import triton.language as tl
-from sundial import sim
 
 
 def mla_window_top_k(window_left: int, dcp_size: int) -> int:
@@ -31,7 +30,6 @@ def mla_window_top_k(window_left: int, dcp_size: int) -> int:
     return -(-owned // 4) * 4
 
 
-@sim.kernel(value=("positions_ptr", "positions", "positions_ptr.0", "width", 0))
 @triton.jit
 def _mla_window_sparse_indices_kernel(
     req_to_token_ptr,

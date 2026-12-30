@@ -850,7 +850,7 @@ class ModelRunner:
         self.init_token_oracle()
         self.sampler = create_sampler()
         self.load_model()
-        sim.init(self, draft_block=self.server_args.speculative_dspark_block_size or 1)   # the sim's C time path loads here: after the model load, before the KV pool and the graphs
+        sim.init(self)   # the sim's C time path loads here: after the model load, before the KV pool and the graphs
         sim.real_tensor(sim.NONE, "sglang.model_forward", fn=type(self.model).forward)
         self._prepare_loaded_model()
 

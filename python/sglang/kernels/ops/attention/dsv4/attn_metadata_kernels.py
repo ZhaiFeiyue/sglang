@@ -162,8 +162,7 @@ def expand_prefill_causally(
     )
 
 
-@sim.kernel("sim::sglang::expand_prefill_causally_kernel",
-            value=("seq_lens_ptr", "seqext", "bs", "extend_seq_lens_ptr", 0))
+@sim.kernel("sim::sglang::expand_prefill_causally_kernel")
 @triton.jit
 def _expand_prefill_causally_kernel(
     req_pool_ptr,

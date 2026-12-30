@@ -5,7 +5,6 @@ from typing import Optional
 import torch
 import triton
 import triton.language as tl
-from sundial import sim
 
 # This module is imported during model-registry discovery. Keep it free of
 # TileLang imports so discovery does not load TileLang's native CUDA stubs.
@@ -193,7 +192,6 @@ def apply_rotary_emb_triton_kernel_batched(
     tl.store(x_ptr + off_imag, out_imag, mask=m2)
 
 
-@sim.kernel(value=("pos_ptr", "positions", "pos_ptr.0", "width", 1))
 @triton.jit
 def apply_rotary_emb_flat_kernel(
     x_ptr,

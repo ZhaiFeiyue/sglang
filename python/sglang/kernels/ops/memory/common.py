@@ -6,8 +6,7 @@ import triton.language as tl
 from sundial import sim
 
 
-@sim.kernel("sim::sglang::write_req_to_token_pool_triton",
-            value=("seq_lens", "seqext", "seq_lens.0", "extend_lens", 0, "pre"))
+@sim.kernel("sim::sglang::write_req_to_token_pool_triton")
 @triton.jit
 def write_req_to_token_pool_triton(
     req_to_token_ptr,  # [max_batch, max_context_len]

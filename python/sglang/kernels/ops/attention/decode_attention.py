@@ -39,7 +39,6 @@ from sglang.srt.utils import (
     is_gfx1250_supported,
     is_hip,
 )
-from sundial import sim
 
 # Above this split budget the grouped stage 1 may loop over splits in a fixed number
 # of blocks per (request, head tile) instead of launching one block per split.
@@ -262,7 +261,6 @@ def tanh(x):
     return 2 * tl.sigmoid(2 * x) - 1
 
 
-@sim.kernel(value=("kv_indptr", "indptr", "Q.0", "1", 1))
 @triton.jit
 def _fwd_kernel_stage1(
     Q,
@@ -558,7 +556,6 @@ def _decode_att_m_fwd(
     )
 
 
-@sim.kernel(value=("kv_indptr", "indptr", "Q.0", "1", 1))
 @triton.jit
 def _fwd_grouped_kernel_stage1(
     Q,
@@ -1627,7 +1624,6 @@ def cal_num_split_wgs(
     return last_cta
 
 
-@sim.kernel(value=("kv_indptr", "indptr", "Q.0", "1", 1))
 @triton.jit
 def _lean_attention_decode_kernel(
     Q,
