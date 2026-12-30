@@ -272,7 +272,6 @@ def accept_sampling_sharded(
         _BLOCK,
         num_warps=8,
     )
-    sim.fill(lens[0], "accept_len", "sglang.dspark.sharded_accept")
     sim.fill(lens[1], "zeros", "sglang.dspark.sharded_cap_trim")
     sim.fill(lens[2], "const:-1", "sglang.dspark.sharded_fixed")
     gathered = gather_stacked(partial)
