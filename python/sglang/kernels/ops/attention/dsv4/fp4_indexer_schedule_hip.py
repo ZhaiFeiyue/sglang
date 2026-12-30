@@ -25,6 +25,7 @@ from typing import Optional, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 _KV_BLOCK_SIZE = 64
 
@@ -37,7 +38,6 @@ MAX_FUSED_ROWS = 4096
 # Columns per page-table tile. The padded table is the row's page count rounded
 # up to a multiple of 4, plus 4 more for the scheduler's one-chunk lookahead.
 _PT_BLOCK = 256
-
 
 @triton.jit
 def _pad_page_table_tile(
@@ -62,6 +62,7 @@ def _pad_page_table_tile(
     tl.store(dst_ptr + row * dst_stride + cols, vals, mask=inside)
 
 
+@sim.kernel("sglang/libsglang_kh.so", "prefill_schedule_prep_kernel")
 @triton.jit
 def _prefill_schedule_prep_kernel(
     le_ptr,  # [T] int32  local_ends (== c4_seq_lens)
@@ -145,7 +146,6 @@ def _prefill_schedule_prep_kernel(
             w_dst,
             PT_BLOCK,
         )
-
 
 @triton.jit
 def _pad_page_table_kernel(

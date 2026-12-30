@@ -3,12 +3,12 @@ import triton
 import triton.language as tl
 
 from sglang.srt.utils import is_cpu, next_power_of_2
+from sundial import sim
 
 _is_cpu = is_cpu()
 
 if _is_cpu:
     from sgl_kernel import fill_accept_out_cache_loc_cpu, fill_bonus_tokens_cpu
-
 
 @triton.jit
 def fill_bonus_tokens(
@@ -91,6 +91,7 @@ def fill_accept_out_cache_loc_func(
     )
 
 
+@sim.kernel("sglang/libsglang_kh.so", "verify_commit_outputs_kernel")
 @triton.jit(do_not_specialize=["BS", "PREDICT_SIZE"])
 def _verify_commit_outputs_kernel(
     predict,
@@ -207,7 +208,6 @@ def prepare_verify_commit_outputs(
     if num_draft_tokens:
         return new_seq_lens, bonus, (last_steps, track_steps), (correct, select, ids)
     return new_seq_lens, bonus
-
 
 @triton.jit
 def _chain_accept_kernel(
@@ -399,6 +399,7 @@ def prepare_draft_extend_inputs(accept_lens, predict, num_draft_tokens):
     return correct, select, ids
 
 
+@sim.kernel("sglang/libsglang_kh.so", "prepare_draft_extend_lengths_kernel")
 @triton.jit(do_not_specialize=["BS"])
 def _prepare_draft_extend_lengths_kernel(
     seq_lens,
@@ -496,7 +497,6 @@ def prepare_draft_extend_layout(seq_lens, num_draft_tokens, with_mrope):
             MAKE_MROPE=with_mrope,
         )
     return prefix, extend, post, (positions, starts, mrope)
-
 
 @triton.jit(do_not_specialize=["BS"])
 def _build_chain_tree_kernel(

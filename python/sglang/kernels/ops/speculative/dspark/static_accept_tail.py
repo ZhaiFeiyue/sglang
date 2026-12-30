@@ -23,8 +23,9 @@ from sglang.kernels.ops.speculative.dspark.dispatch import inputs_on_cuda
 from sglang.kernels.ops.speculative.dspark.simulated_bonus import (
     simulated_bonus_select_partials,
 )
+from sundial import sim
 
-
+@sim.kernel("sglang/libsglang_kh.so", "static_accept_tail_kernel__v3")
 @triton.jit
 def _static_accept_tail_kernel(
     candidates_ptr,

@@ -5,6 +5,7 @@ from typing import Optional
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 # This module is imported during model-registry discovery. Keep it free of
 # TileLang imports so discovery does not load TileLang's native CUDA stubs.
@@ -68,7 +69,6 @@ def precompute_cos_sin_table(
         dim, seqlen, original_seq_len, base, factor, beta_fast, beta_slow
     )
     return torch.view_as_real(freqs_cis).transpose(1, 2).reshape(seqlen, -1)
-
 
 @triton.jit
 def apply_rotary_emb_triton_kernel(
@@ -192,6 +192,7 @@ def apply_rotary_emb_triton_kernel_batched(
     tl.store(x_ptr + off_imag, out_imag, mask=m2)
 
 
+@sim.kernel(value=("pos_ptr", "positions", "pos_ptr.0", "width", 1))
 @triton.jit
 def apply_rotary_emb_flat_kernel(
     x_ptr,
@@ -396,7 +397,6 @@ def apply_rotary_emb_triton(
         )
 
     return x
-
 
 @triton.jit
 def _fused_norm_rope_kernel(

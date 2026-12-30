@@ -46,6 +46,7 @@ from sglang.srt.utils import (
     support_triton,
 )
 from sglang.srt.utils.device import is_pin_memory_available
+from sundial import sim
 
 _is_hip = is_hip()
 _is_npu = is_npu()
@@ -847,7 +848,7 @@ def alloc_for_decode_default(batch: ScheduleBatch, token_per_req: int) -> torch.
 
     return out_cache_loc
 
-
+@sim.kernel("sglang/libsglang_kh.so", "assign_req_to_token_pool")
 @triton.jit
 def assign_req_to_token_pool(
     req_pool_indices,

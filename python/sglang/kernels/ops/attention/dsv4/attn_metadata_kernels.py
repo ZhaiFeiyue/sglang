@@ -8,6 +8,7 @@ import triton
 import triton.language as tl
 
 from sglang.srt.utils.device import async_h2d
+from sundial import sim
 
 
 def _inputs_on_cuda(*args, **kwargs) -> bool:
@@ -160,7 +161,8 @@ def expand_prefill_causally(
         req_pool_indices_repeated=req_pool_indices_repeated,
     )
 
-
+@sim.kernel("sglang/libsglang_kh.so", "expand_prefill_causally_kernel",
+            value=("seq_lens_ptr", "seqext", "bs", "extend_seq_lens_ptr", 0))
 @triton.jit
 def _expand_prefill_causally_kernel(
     req_pool_ptr,
@@ -318,8 +320,6 @@ def build_page_table_positions(
         page_table=page_table,
         swa_topk_lengths=swa_topk_lengths,
     )
-
-
 @triton.jit
 def _page_table_positions_kernel(
     req_to_token_ptr,

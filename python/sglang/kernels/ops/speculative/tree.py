@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 from sglang.kernels.jit.utils import cache_once, load_jit
 from sglang.kernels.kernel_api_logging import debug_kernel_api
+from sundial import sim
 
 if TYPE_CHECKING:
     import torch
@@ -26,6 +27,7 @@ def _jit_tree_module() -> Module:
     )
 
 
+@sim.kernel("sglang/libsglang_kh.so", "build_tree_kernel_efficient")
 @debug_kernel_api
 def build_tree_kernel_efficient(
     parent_list: torch.Tensor,

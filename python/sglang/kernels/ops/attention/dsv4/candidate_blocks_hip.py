@@ -11,6 +11,7 @@ import triton
 import triton.language as tl
 
 from sglang.kernels.ops.attention.dsv4 import plan_topk_v2, topk_transform_paged_v2
+from sundial import sim
 
 # the k the block top-k kernel path is taken for; any other k takes torch.topk
 _BLOCK_TOPK_K = 2048
@@ -54,7 +55,6 @@ def topk_transform_paged_sorted(
 
 # Candidate blocks one Triton program reduces; times block_size positions of logits.
 _LEVEL_ONE_BLOCKS_PER_PROGRAM = 256
-
 
 @triton.jit
 def _candidate_block_scores_kernel(
@@ -160,6 +160,7 @@ def candidate_block_scores(
     return scores
 
 
+@sim.kernel("sglang/libsglang_kh.so", "candidate_lengths_kernel")
 @triton.jit
 def _candidate_lengths_kernel(
     seq_lens_ptr,
@@ -184,7 +185,6 @@ def _candidate_lengths_kernel(
         tl.minimum(block_lens, topk_blocks) * BLOCK_SIZE,
         mask=mask,
     )
-
 
 @triton.jit
 def _map_compact_selection_kernel(
@@ -434,6 +434,7 @@ def topk_within_candidate_blocks_hip(
     )
 
 
+@sim.kernel("sglang/libsglang_kh.so", "candidate_page8_table_kernel")
 @triton.jit
 def _candidate_page8_table_kernel(
     ids_ptr,

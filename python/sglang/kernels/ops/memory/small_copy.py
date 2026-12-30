@@ -1,8 +1,9 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
-
+@sim.kernel("sglang/libsglang_kh.so", "small_copy_kernel")
 @triton.jit(
     do_not_specialize=["sizes", "cols", "source_strides", "dest_strides"],
     do_not_specialize_on_alignment=["sizes", "cols", "source_strides", "dest_strides"],
@@ -134,7 +135,6 @@ def try_small_copy(dsts, srcs):
             BLOCK=256,
         )
     return True
-
 
 @triton.jit
 def _write_host_ints_kernel(destinations, encoded):

@@ -16,6 +16,7 @@ from sglang.srt.utils import (
     is_xpu,
     next_power_of_2,
 )
+from sundial import sim
 
 _is_cpu = is_cpu()
 _is_cuda = is_cuda()
@@ -38,7 +39,7 @@ def _get_oot_speculative_cache_locs_fn() -> Callable[..., torch.Tensor] | None:
         return None
     return current_platform.get_speculative_cache_locs_fn()
 
-
+@sim.kernel("sglang/libsglang_kh.so", "assign_draft_cache_locs_contiguous")
 @triton.jit(do_not_specialize=["BS"])
 def assign_draft_cache_locs_contiguous(
     req_pool_indices,
@@ -122,7 +123,6 @@ def assign_draft_cache_locs_contiguous_func(
         WRITE_MROPE=mrope is not None,
     )
 
-
 @triton.jit
 def _translate_token_ids(ids, v2p, mask, page_size: tl.constexpr):
     """Virtual token ids -> physical ones through the page-level v2p table,
@@ -157,6 +157,7 @@ def _load_token_ids(
     return ids
 
 
+@sim.kernel("sglang/libsglang_kh.so", "generate_draft_decode_kv_indices__v2")
 @triton.jit
 def generate_draft_decode_kv_indices(
     req_pool_indices,
@@ -308,7 +309,6 @@ def generate_draft_decode_kv_indices(
             pos_vals = tl.minimum(pos_vals, window_size + sink_size)
         base = tl.sum(pos_vals)
         tl.store(kv_indptr + zid, base + zid * iters)
-
 
 @triton.jit
 def generate_draft_decode_window_kv_indices(
@@ -542,6 +542,7 @@ def assign_extend_cache_locs(
         save_offset += BLOCK_SIZE
 
 
+@sim.kernel("sglang/libsglang_kh.so", "assign_extend_cache_locs_uniform__v2")
 @triton.jit
 def assign_extend_cache_locs_uniform(
     req_pool_indices,

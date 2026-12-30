@@ -20,6 +20,7 @@ from sglang.srt.speculative.dflash_utils import (
     build_speculative_verify_target_probs,
 )
 from sglang.srt.utils import is_hip, is_npu
+from sundial import sim
 
 try:
     from sglang.kernels.ops.speculative.dspark.dspark_accept_split import (
@@ -258,7 +259,6 @@ def accept_sampling(
     accept_pos = accept_index[row_ids, correct_len.to(torch.long)].to(torch.long)
     bonus = predicts[accept_pos].to(torch.int64)
     return correct_len, bonus, cap_trim_lens
-
 
 @triton.jit
 def _gather_two_level_bonus_kernel(
@@ -940,6 +940,7 @@ def finalize_accept_lens(
     )
 
 
+@sim.kernel("sglang/libsglang_kh.so", "finalize_accept_lens_kernel")
 @triton.jit
 def _finalize_accept_lens_kernel(
     correct_len_ptr,
@@ -1033,7 +1034,6 @@ def cap_correct_len(
     capped = torch.clamp(torch.minimum(correct_len, ell_r), min=0)
     cap_trim_lens = correct_len - capped
     return capped, cap_trim_lens
-
 
 @triton.jit
 def _cap_correct_len_kernel(

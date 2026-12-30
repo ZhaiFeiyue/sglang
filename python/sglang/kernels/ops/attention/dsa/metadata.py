@@ -3,7 +3,7 @@ from typing import Optional
 import torch
 import triton
 import triton.language as tl
-
+from sundial import sim
 
 @triton.jit
 def _physical_token_ids(vals, v2p, num_v_pages, PAGE_SIZE: tl.constexpr):
@@ -25,6 +25,7 @@ def _v2p_args(v2p: Optional[torch.Tensor], dummy: torch.Tensor):
     return v2p, v2p.shape[0], True
 
 
+@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_decode_metadata_kernel__v2")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -236,7 +237,8 @@ def fused_dsa_decode_metadata(
         BLOCK_N=block_n,
     )
 
-
+@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_target_verify_metadata_kernel__v3",
+            value=("seq_lens", "seqlen", "bs", "next_n", 1, "pre"))
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -496,8 +498,7 @@ def fused_dsa_target_verify_metadata(
         BLOCK_EXPANDED=block_expanded,
         BLOCK_N=block_n,
     )
-
-
+@sim.kernel("sglang/libsglang_kh.so", "fused_dsa_draft_extend_metadata_kernel__v2")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -786,7 +787,6 @@ def fused_dsa_draft_extend_metadata(
         BLOCK_ROWS=block_rows,
         BLOCK_N=block_n,
     )
-
 
 @triton.jit
 def _gather_physical_token_table_kernel(

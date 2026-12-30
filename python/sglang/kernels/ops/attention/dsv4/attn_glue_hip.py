@@ -8,7 +8,7 @@ from typing import Dict, Optional, Tuple
 import torch
 import triton
 import triton.language as tl
-
+from sundial import sim
 
 @triton.jit
 def _mask_indices_by_length_kernel(
@@ -149,6 +149,7 @@ def expand_index_page_table(
     return out
 
 
+@sim.kernel("sglang/libsglang_kh.so", "low_ratio_compression_metadata_kernel")
 @triton.jit
 def _low_ratio_compression_metadata_kernel(
     seq_lens_ptr,
@@ -220,7 +221,7 @@ def low_ratio_compression_metadata(
     )
     return out
 
-
+@sim.kernel("sglang/libsglang_kh.so", "sparse_buffers_kernel")
 @triton.jit
 def _sparse_buffers_kernel(
     c4_clamp1_ptr,
@@ -343,7 +344,6 @@ def sparse_buffers(
         num_warps=4,
     )
     return out
-
 
 @triton.jit
 def _page_table_from_req_to_token_kernel(

@@ -48,6 +48,7 @@ from sglang.kernels.ops.attention.dsv4.unified_kv_kernels.paged_decode_indices i
 from sglang.kernels.ops.attention.dsv4.unified_kv_kernels.paged_prefill import (
     sparse_attn_v4_paged_prefill,
 )
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -578,7 +579,6 @@ def decode_fp8_2buff_wo_a_mxfp8(
         q_kv_bounds=q_kv_bounds,
     )
 
-
 @triton.jit
 def _fill_compress_tail_kernel(
     indices_ptr,  # [*] int32 (out)
@@ -690,6 +690,7 @@ def build_decode_streams(
 # ---------------------------------------------------------------------------
 # Prefill index builder (ragged-packed: paged prefix + flat extend)
 # ---------------------------------------------------------------------------
+@sim.kernel("sglang/libsglang_kh.so", "prefill_lengths_kernel")
 @triton.jit
 def _prefill_lengths_kernel(
     positions_ptr,  # [T] int
@@ -722,7 +723,6 @@ def _prefill_lengths_kernel(
         tl.store(prefix_len_ptr + t, prefix_swa_count + nc)
     else:
         tl.store(prefix_len_ptr + t, prefix_swa_count)
-
 
 @triton.jit
 def _build_prefill_indices_kernel(

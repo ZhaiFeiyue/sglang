@@ -52,8 +52,9 @@ Caller contract:
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
-
+@sim.kernel(value=("positions_ptr", "tokpos", "grid.0", "batch_id_per_token_ptr", 0))
 @triton.jit
 def _v4_paged_decode_indices_kernel(
     state_slot_per_seq_ptr,  # [bs] int32

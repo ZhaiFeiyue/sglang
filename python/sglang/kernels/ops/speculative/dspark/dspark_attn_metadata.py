@@ -9,6 +9,7 @@ import triton.language as tl
 
 from sglang.kernels.ops.speculative.dspark.dispatch import inputs_on_cuda
 from sglang.srt.utils import ceil_align
+from sundial import sim
 
 
 class DsparkWindowGather(msgspec.Struct, frozen=True):
@@ -172,7 +173,8 @@ def compute_dspark_window_gather(
         invalid=invalid,
     )
 
-
+@sim.kernel("sglang/libsglang_kh.so", "window_gather_kernel__v2",
+            value=("seq_lens_casual_ptr", "causal", "seq_lens_casual_ptr.0", "block_size", 1))
 @triton.jit
 def _window_gather_kernel(
     seq_lens_casual_ptr,
@@ -335,8 +337,6 @@ def _compact_dspark_window_then_block(
     block_rows = torch.arange(bs, device=device).view(-1, 1).expand(-1, block_size)
     out[block_rows, block_col] = block_swa_locs
     return out
-
-
 @triton.jit
 def _swa_page_indices_kernel(
     req_to_token_ptr,

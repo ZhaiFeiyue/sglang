@@ -30,6 +30,7 @@ from sglang.kernels.ops.attention.dflash_block_splitkv import dflash_block_split
 from sglang.kernels.ops.attention.score_mod import unpack_aux_tensors
 from sglang.srt.environ import envs
 from sglang.srt.utils import is_gfx95_supported, is_gfx1250_supported, is_hip
+from sundial import sim
 
 _is_hip = is_hip()
 _is_gfx95 = _is_hip and is_gfx95_supported()
@@ -225,7 +226,6 @@ def _compact_extend_q_tiles_per_head(
         return None
     return int(compact_tiles)
 
-
 @triton.jit
 def tanh(x):
     # Tanh is just a scaled sigmoid
@@ -393,6 +393,7 @@ def build_unified_kv_indices(
     return unified_kv_indptr, unified_kv_indices, prefix_lens
 
 
+@sim.kernel(value=("qo_indptr", "indptr2", "numel", "kv_indptr", 0))
 @triton.jit
 def _fwd_kernel(
     Q_Extend,
@@ -1267,7 +1268,6 @@ def extend_attention_fwd(
         num_stages=num_stages,
         **extra_kargs,
     )
-
 
 @triton.jit
 def _fwd_kernel_unified(

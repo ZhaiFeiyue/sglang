@@ -3,7 +3,7 @@ from typing import Tuple
 import torch
 import triton
 import triton.language as tl
-
+from sundial import sim
 
 @triton.jit
 def _prepare_dflash_mamba_commit_kernel(
@@ -56,6 +56,7 @@ def _prepare_dflash_mamba_commit(
         )
 
 
+@sim.kernel("sglang/libsglang_kh.so", "dflash_accept_bonus_contig_kernel")
 @triton.jit
 def _dflash_accept_bonus_contig_kernel(
     candidates_ptr,
@@ -190,7 +191,6 @@ def _compute_dflash_accept_bonus_triton_unchecked(
         num_warps=num_warps,
     )
 
-
 @triton.jit
 def _dflash_commit_block_kernel(
     candidates_ptr,
@@ -319,6 +319,7 @@ def dflash_chain_accept_indices(
     return accept_indices
 
 
+@sim.kernel("sglang/libsglang_kh.so", "prepare_dflash_draft_block_contig_kernel")
 @triton.jit
 def _prepare_dflash_draft_block_contig_kernel(
     bonus_tokens_ptr,
@@ -423,7 +424,6 @@ def _prepare_dflash_draft_block_unchecked(
         BLOCK_SIZE=block,
         num_warps=num_warps,
     )
-
 
 @triton.jit
 def _selector_walk_kernel(
