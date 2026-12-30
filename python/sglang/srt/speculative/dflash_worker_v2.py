@@ -3123,6 +3123,8 @@ class DFlashWorkerV2(BaseSpecWorker):
         if new_seq_lens is None:
             new_seq_lens = prefix_lens + accept_lens.to(prefix_lens.dtype)
 
+        sim.tokenid(bonus_tokens, "sample", "sglang.dflash.bonus")
+        sim.tokenid(accept_tokens, "sample", "sglang.dflash.out_tokens")
         return BlockAccept(
             num_correct_drafts=num_correct_drafts,
             bonus_tokens=bonus_tokens,

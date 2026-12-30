@@ -272,6 +272,9 @@ def accept_sampling_sharded(
         _BLOCK,
         num_warps=8,
     )
+    sim.fill(lens[0], "accept_len", "sglang.dspark.sharded_accept")
+    sim.fill(lens[1], "zeros", "sglang.dspark.sharded_cap_trim")
+    sim.fill(lens[2], "const:-1", "sglang.dspark.sharded_fixed")
     gathered = gather_stacked(partial)
     drawn = torch.empty((bs,), dtype=torch.int64, device=device)
     _markov_sample_finish_kernel[(bs,)](
@@ -285,3 +288,6 @@ def accept_sampling_sharded(
     )
     correct_len, cap_trim_lens, fixed = lens
     return correct_len, torch.where(fixed >= 0, fixed.long(), drawn), cap_trim_lens
+
+
+from sundial import sim  # sundial: at the end, so no @triton.jit line moves (the Triton cache key holds it)

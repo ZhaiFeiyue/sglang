@@ -8,6 +8,7 @@ from functools import partial
 from typing import TYPE_CHECKING, Any, Callable, List, Optional, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.sampling import argmax as sampling_argmax
 from sglang.kernels.ops.sampling import softmax as sampling_softmax
@@ -1155,6 +1156,9 @@ def _tree_accept(
                 tp_group.broadcast(accept_index, src=0)
                 tp_group.broadcast(num_correct_drafts, src=0)
 
+    sim.tokenid(predict, "sample", "sglang.eagle.predict")
+    sim.fill(accept_index, "accept_index", "sglang.eagle.accept_index", nodes=verify_input.draft_token_num)
+    sim.fill(num_correct_drafts, "accept_len", "sglang.eagle.accept_len")
     if SIMULATE_ACC_LEN > 0 and accept_lens is None:
         # Do simulation. The helper builds (and returns) a replacement
         # accept_index of width spec_steps + 1, so pass max_tree_depth - 1

@@ -1173,6 +1173,9 @@ def chain_speculative_sampling_triton(
             block_v=block_v,
             num_warps=num_warps,
         )
+        sim.tokenid(predicts, "sample", "sglang.reject.predicts")
+        sim.fill(accept_index, "accept_index", "sglang.reject.accept_index", nodes=num_slots)
+        sim.fill(accept_token_num, "accept_len", "sglang.reject.accept_len")
         return
 
     if not block_verification:
@@ -1196,6 +1199,9 @@ def chain_speculative_sampling_triton(
             block_v=block_v,
             num_warps=num_warps,
         ):
+            sim.tokenid(predicts, "sample", "sglang.reject.predicts")
+            sim.fill(accept_index, "accept_index", "sglang.reject.accept_index", nodes=num_slots)
+            sim.fill(accept_token_num, "accept_len", "sglang.reject.accept_len")
             return
 
     grid = (batch_size,)
@@ -1228,3 +1234,9 @@ def chain_speculative_sampling_triton(
         BLOCK_REDUCE=block_reduce,
         num_warps=num_warps,
     )
+    sim.tokenid(predicts, "sample", "sglang.reject.predicts")
+    sim.fill(accept_index, "accept_index", "sglang.reject.accept_index", nodes=num_slots)
+    sim.fill(accept_token_num, "accept_len", "sglang.reject.accept_len")
+
+
+from sundial import sim  # sundial: at the end, so no @triton.jit line moves (the Triton cache key holds it)
