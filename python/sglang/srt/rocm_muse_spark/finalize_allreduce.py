@@ -19,6 +19,7 @@ import torch
 import torch.distributed as dist
 
 from sglang.srt.distributed.device_communicators.cuda_wrapper import find_loaded_library
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -220,6 +221,7 @@ class MuseFinalizeAllreduce:
             and (rows < self.oneshot_below or rows >= self.twostage_from)
         )
 
+    @sim.op("sglang.muse_finalize_allreduce", inputs=("y", "gamma", "scores", "ids"))   # sundial: one op (O6)
     def __call__(
         self,
         y,
