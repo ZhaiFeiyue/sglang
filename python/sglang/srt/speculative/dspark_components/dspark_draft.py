@@ -613,7 +613,7 @@ class DraftBlockProposer:
                     draft_tokens=draft_block.draft_tokens,
                     confidence_features=confidence_features,
                 )
-        sim.tokenid(draft_block.draft_tokens, "draft", "sglang.dspark.draft")
+        sim.synth_token_ids(draft_block.draft_tokens, "draft", "sglang.dspark.draft")
         proposal_block_ids = (
             draft_block_ids
             if self.sample_from_anchor

@@ -95,6 +95,7 @@ def _jit_fused_metadata_copy_multi_module(
 # ============================================================================
 
 
+@sim.kernel("sim::sglang::fused_metadata_copy_cuda")
 def fused_metadata_copy_cuda(
     cache_seqlens_src: torch.Tensor,
     cu_seqlens_k_src: torch.Tensor,

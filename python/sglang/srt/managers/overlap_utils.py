@@ -401,8 +401,8 @@ class FutureMap:
             and _offered_relay.new_seq_lens.shape[0] == self.req_pool_size
         ):
             self._adopt_relay(_offered_relay)
-        sim.real_tensor(sim.DEVICE, self.new_seq_lens_buf, "future_map")
-        sim.real_tensor(sim.DEVICE, self.output_tokens_buf, "future_map")
+        sim.real_tensor(self.new_seq_lens_buf, "future_map")
+        sim.real_tensor(self.output_tokens_buf, "future_map")
 
     def _adopt_relay(self, relay: FutureRelayBuffers) -> None:
         if _DEBUG_ASSERT:

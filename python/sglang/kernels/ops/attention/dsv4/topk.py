@@ -3,7 +3,6 @@ from __future__ import annotations
 from typing import Optional
 
 import torch
-from sundial import sim
 
 from sglang.kernels.arch import current_arch
 from sglang.kernels.jit.utils import (
@@ -126,8 +125,6 @@ def topk_transform_paged(
     page_size: int,
     out_raw_indices: Optional[torch.Tensor] = None,
 ) -> None:
-    if out_raw_indices is not None:   # sundial: read by kernels only
-        sim.real_tensor(sim.NONE, out_raw_indices, "sglang.dsv4_raw_indices")
     if is_hip_runtime():
         torch.ops.sgl_kernel.deepseek_v4_topk_transform_512(
             scores, seq_lens, page_tables, out_page_indices, page_size, out_raw_indices
@@ -365,8 +362,6 @@ def topk_transform_paged_v2(
     DSA decode context-parallel top-k relies on it). The same holds for
     the candidates and packed entry points.
     """
-    if out_raw_indices is not None:   # sundial: read by kernels only
-        sim.real_tensor(sim.NONE, out_raw_indices, "sglang.dsv4_raw_indices")
     if is_xpu():
         if out_raw_indices is not None:
             topk_transform_paged(

@@ -1240,7 +1240,7 @@ def dp_gather_partial(
     rank holds all of them. A shard padded past its tokens has the padding
     skipped here and zeroed by ``dp_scatter``."""
     for _t in (global_tokens, local_tokens) if global_tokens.dtype in (torch.int32, torch.int64) else ():
-        sim.real_tensor(sim.HOST, _t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
+        sim.real_tensor(_t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
     _dp_gather(
         global_tokens,
         local_tokens,
@@ -1257,7 +1257,7 @@ def dp_gather_replicate(
     cp_shard_counts: Optional[Sequence[int]] = None,
 ):
     for _t in (global_tokens, local_tokens) if global_tokens.dtype in (torch.int32, torch.int64) else ():
-        sim.real_tensor(sim.HOST, _t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
+        sim.real_tensor(_t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
     _dp_gather(
         global_tokens,
         local_tokens,

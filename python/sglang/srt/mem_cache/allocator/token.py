@@ -42,9 +42,10 @@ class TokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
 
     def clear(self):
         # The padded slot 0 is used for writing dummy outputs from padded tokens.
-        with sim.real_tensor(sim.DEVICE, "kv_free"): self.free_pages = torch.arange(
+        self.free_pages = torch.arange(
             1, self.size + 1, dtype=torch.int64, device=self.device
         )
+        sim.real_tensor(self.free_pages, "kv_free")
         self.free_group = None
         self.release_pages = torch.empty((0,), dtype=torch.int64, device=self.device)
 

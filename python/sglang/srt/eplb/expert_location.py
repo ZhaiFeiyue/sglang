@@ -24,7 +24,6 @@ from typing import TYPE_CHECKING, Iterable, List, Optional
 import torch
 import torch.distributed
 import torch.nn.functional as F
-from sundial import sim
 
 from sglang.srt.runtime_context import (
     get_device,
@@ -297,7 +296,6 @@ class ExpertLocationMetadata:
         )
 
     @staticmethod
-    @sim.real_tensor(sim.HOST, "sglang.expert_location")
     def _init_raw(
         ep_size: int,
         physical_to_logical_map: torch.Tensor,

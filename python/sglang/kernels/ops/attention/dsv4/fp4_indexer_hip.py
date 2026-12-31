@@ -10,7 +10,6 @@ import torch
 import triton
 import triton.language as tl
 from triton.language.extra import libdevice
-from sundial import sim
 
 from sglang.kernels.ops.attention.dsv4.fp4_rope_fake_quant import (
     rope_tail_fake_quant_fp4_row,
@@ -854,7 +853,6 @@ def aiter_fp4_paged_mqa_logits(
     return logits
 
 
-@sim.real_tensor(sim.NONE, "sglang.fp4_k_write_meta")
 def prepare_fp4_k_write_metadata(
     plan: Union[CompressorDecodePlan, CompressorPrefillPlan],
     out_loc: torch.Tensor,

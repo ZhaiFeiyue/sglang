@@ -280,12 +280,13 @@ class DecodeReqToTokenPool:
         self._alloc_size = size + pre_alloc_size + 1
         self.device = device
         self.pre_alloc_size = pre_alloc_size
-        with memory_saver_adapter.region(tag=GPU_MEMORY_TYPE_KV_CACHE), sim.real_tensor(sim.DEVICE, "req_to_token"):
+        with memory_saver_adapter.region(tag=GPU_MEMORY_TYPE_KV_CACHE):
             self.req_to_token = torch.zeros(
                 (self._alloc_size, row_width),
                 dtype=torch.int32,
                 device=device,
             )
+        sim.real_tensor(self.req_to_token, "req_to_token")
 
         self.free_slots = list(range(1, self._alloc_size))
         # Slot-reuse generation counter; mirrors ReqToTokenPool. Required even

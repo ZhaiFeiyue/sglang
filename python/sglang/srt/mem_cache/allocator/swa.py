@@ -108,7 +108,7 @@ class SWATokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
             )
         # Trailing -1: a last_loc of -1 (no prefix) indexes it, so alloc_extend and
         # alloc_decode see -1 on the SWA side as well.
-        with sim.real_tensor(sim.DEVICE, "kv_free"): self.full_to_swa_index_mapping = torch.cat(
+        self.full_to_swa_index_mapping = torch.cat(
             [
                 torch.zeros(
                     size + self.page_size,
@@ -118,6 +118,7 @@ class SWATokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
                 torch.tensor([-1], dtype=torch.int64, device=device),
             ]
         )
+        sim.real_tensor(self.full_to_swa_index_mapping, "kv_free")
 
         self.need_sort = need_sort
         self.free_pages = None
@@ -825,12 +826,13 @@ class PureSWATokenToKVPoolAllocator(SWATokenToKVPoolAllocator):
         )
         self.full_attn_allocator = self.swa_attn_allocator
 
-        with sim.real_tensor(sim.DEVICE, "kv_free"): self.full_to_swa_index_mapping = torch.cat(
+        self.full_to_swa_index_mapping = torch.cat(
             [
                 torch.arange(size_swa + page_size, dtype=torch.int64, device=device),
                 torch.tensor([-1], dtype=torch.int64, device=device),
             ]
         )
+        sim.real_tensor(self.full_to_swa_index_mapping, "kv_free")
 
         self.free_pages = None
         self.release_pages = None

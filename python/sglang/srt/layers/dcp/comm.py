@@ -25,7 +25,6 @@ import logging
 from typing import Optional
 
 import torch
-from sundial import sim
 
 from sglang.kernels.ops.attention.dcp_kernels import (
     CPTritonContext,
@@ -231,7 +230,6 @@ def all_gather_kv_cache_for_mha_chunk_extend(
     return kv_a.contiguous(), k_pe.contiguous()
 
 
-@sim.real_tensor(sim.LAZY, "sglang.dcp_gather")
 def all_gather_kv_cache_for_mha_extend(
     token_to_kv_pool,
     attn_mqa,

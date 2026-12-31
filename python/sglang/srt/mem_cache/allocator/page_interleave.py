@@ -105,12 +105,13 @@ class PageInterleavePoolAllocator(PagedTokenToKVPoolAllocator):
         # l % shard_size == r, ascending — exactly rank r's free physical
         # pages 1..pages_per_rank at local page l // shard_size.
         pages_per_rank = self.num_pages // self.shard_size
-        with sim.real_tensor(sim.DEVICE, "kv_free"): self.class_free_pages: List[torch.Tensor] = [
+        self.class_free_pages: List[torch.Tensor] = [
             torch.arange(1, pages_per_rank + 1, dtype=torch.int64, device=self.device)
             * self.shard_size
             + r
             for r in range(self.shard_size)
         ]
+        for _t in self.class_free_pages: sim.real_tensor(_t, "kv_free")
         # need_sort only: freed pages per class, staged unsorted until an
         # alloc runs short (merge_and_sort_free), with host-side counts.
         self.class_staged_pages: List[List[torch.Tensor]] = [

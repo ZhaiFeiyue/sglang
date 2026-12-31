@@ -15,7 +15,6 @@ from typing import (
 )
 
 import torch
-from sundial import sim
 
 from sglang.srt.configs.model_config import (
     dsa_draft_shards_under_dcp,
@@ -2174,7 +2173,6 @@ class DeepseekSparseAttnBackend(
         dcp_meta.dsa_gathered_prefill = True
         return dcp_meta
 
-    @sim.real_tensor(sim.HOST, "sglang.dsa_indexer_k_bounds")
     def _cal_indexer_k_start_end(
         self,
         forward_batch: ForwardBatch,

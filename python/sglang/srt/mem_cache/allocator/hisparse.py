@@ -52,7 +52,7 @@ class HiSparseAllocatorBase(BaseTokenToKVPoolAllocator):
             kvcache,
             self.need_sort,
         )
-        with sim.real_tensor(sim.DEVICE, "kv_free"): self.full_to_hisparse_device_index_mapping = torch.cat(
+        self.full_to_hisparse_device_index_mapping = torch.cat(
             [
                 torch.zeros(
                     num_logical_rows + self.hisparse_page_size,
@@ -62,6 +62,7 @@ class HiSparseAllocatorBase(BaseTokenToKVPoolAllocator):
                 torch.tensor([-1], dtype=torch.int64, device=self.device),
             ]
         )
+        sim.real_tensor(self.full_to_hisparse_device_index_mapping, "kv_free")
         mapped_pool.register_mapping(
             weakref.proxy(self.full_to_hisparse_device_index_mapping)
         )

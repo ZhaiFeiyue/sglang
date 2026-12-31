@@ -93,6 +93,7 @@ class MambaSlotAllocator:
 
     def clear(self):
         # Slot 0 is reserved as a dummy write target for padded tokens.
-        with sim.real_tensor(sim.DEVICE, "mamba_free"): self.free_slots = torch.arange(
+        self.free_slots = torch.arange(
             1, self.size + 1, dtype=torch.int64, device=self.device
         )
+        sim.real_tensor(self.free_slots, "mamba_free")

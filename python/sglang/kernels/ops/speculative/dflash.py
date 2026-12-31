@@ -193,6 +193,7 @@ def _compute_dflash_accept_bonus_triton_unchecked(
     )
 
 
+@sim.kernel("sim::sglang::dflash_commit_block_kernel")
 @triton.jit
 def _dflash_commit_block_kernel(
     candidates_ptr,
@@ -502,6 +503,7 @@ def selector_walk_triton(
     return tokens, q_rows
 
 
+@sim.kernel("sim::sglang::fused_correct_drafts_and_bonus_kernel")
 @triton.jit
 def _fused_correct_drafts_and_bonus_kernel(
     candidates_ptr,

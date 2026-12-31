@@ -851,7 +851,6 @@ class ModelRunner:
         self.sampler = create_sampler()
         self.load_model()
         sim.init(self)   # the sim's C time path loads here: after the model load, before the KV pool and the graphs
-        sim.real_tensor(sim.NONE, "sglang.model_forward", fn=type(self.model).forward)
         self._prepare_loaded_model()
 
     @_in_model_scope
@@ -1507,7 +1506,6 @@ class ModelRunner:
 
         warmup_bf16_gemms(self.model, max_m)
 
-    @sim.real_tensor(sim.NONE, "sglang.weights")
     def load_model(self):
         tic_total = time.perf_counter()
         before_avail_memory = get_available_gpu_memory(self.device, self.gpu_id)

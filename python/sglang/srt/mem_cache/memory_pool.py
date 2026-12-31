@@ -503,10 +503,11 @@ class ReqToTokenPool:
         # req_pool_indices to 0, so dummy reads/writes land here harmlessly.
         self._alloc_size = size + 1
         self.device = device
-        with memory_saver_adapter.region(GPU_MEMORY_TYPE_KV_CACHE), sim.real_tensor(sim.DEVICE, "req_to_token"):
+        with memory_saver_adapter.region(GPU_MEMORY_TYPE_KV_CACHE):
             self.req_to_token = torch.zeros(
                 (self._alloc_size, row_width), dtype=torch.int32, device=device
             )
+        sim.real_tensor(self.req_to_token, "req_to_token")
         self.free_slots = list(range(1, self._alloc_size))
         self.req_generation = torch.zeros(self._alloc_size, dtype=torch.int64)
         self._aux_cache: Any = None

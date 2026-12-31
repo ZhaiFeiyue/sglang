@@ -1156,7 +1156,7 @@ def _tree_accept(
                 tp_group.broadcast(accept_index, src=0)
                 tp_group.broadcast(num_correct_drafts, src=0)
 
-    sim.tokenid(predict, "sample", "sglang.eagle.predict")
+    sim.synth_token_ids(predict, "sample", "sglang.eagle.predict")
     sim.fill(accept_index, "accept_index", "sglang.eagle.accept_index", nodes=verify_input.draft_token_num)
     if SIMULATE_ACC_LEN > 0 and accept_lens is None:
         # Do simulation. The helper builds (and returns) a replacement

@@ -644,9 +644,6 @@ class DFlashWorkerV2(BaseSpecWorker):
             )
         self._draft_worker = bundle.draft_worker
         self.draft_model_runner = bundle.draft_model_runner
-        if self.use_compact_draft_cache and self.draft_model_runner is not None:   # sundial: written by a
-            sim.real_tensor(sim.NONE, self.draft_model_runner.req_to_token_pool.req_to_token,   # fake kernel
-                            "sglang.dflash_draft_rows")
         self._draft_compact_page_size = self._compact_draft_alignment_for_backend(
             self.page_size,
             bundle.resolved_attention_backend,
@@ -3123,8 +3120,8 @@ class DFlashWorkerV2(BaseSpecWorker):
         if new_seq_lens is None:
             new_seq_lens = prefix_lens + accept_lens.to(prefix_lens.dtype)
 
-        sim.tokenid(bonus_tokens, "sample", "sglang.dflash.bonus")
-        sim.tokenid(accept_tokens, "sample", "sglang.dflash.out_tokens")
+        sim.synth_token_ids(bonus_tokens, "sample", "sglang.dflash.bonus")
+        sim.synth_token_ids(accept_tokens, "sample", "sglang.dflash.out_tokens")
         return BlockAccept(
             num_correct_drafts=num_correct_drafts,
             bonus_tokens=bonus_tokens,

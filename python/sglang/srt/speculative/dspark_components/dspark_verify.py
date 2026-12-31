@@ -1181,7 +1181,7 @@ def build_block_accept(
                 .to(bonus.dtype)
                 .view_as(bonus)
             )
-            sim.tokenid(bonus, "sample", "sglang.dspark.sim_bonus")
+            sim.synth_token_ids(bonus, "sample", "sglang.dspark.sim_bonus")
     tp_sync.sync(sync_site, correct_len)
     tp_sync.sync(sync_site, bonus)
     tp_sync.sync(sync_site, cap_trim_lens)
