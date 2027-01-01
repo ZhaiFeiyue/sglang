@@ -191,6 +191,7 @@ from sglang.srt.utils import (
 )
 from sglang.srt.utils.aiter import maybe_pre_warm_aiter_chip_info
 from sglang.srt.utils.foundry_adapter import get_foundry_adapter
+from sundial import sim
 
 if TYPE_CHECKING:
     from sglang.srt.layers.attention.base_attn_backend import AttentionBackend
@@ -740,6 +741,7 @@ class PrefillCudaGraphRunner(BaseCudaGraphRunner):
                     name: torch.zeros((self.max_bs,), dtype=torch.int64)
                     for name in _PREFILL_STATIC_FIELDS
                 }
+                for _t in self._prefill_static_buffers.values(): sim.real_tensor(_t, "sglang.prefill_static")
 
         server_args = model_runner.server_args
         self.enable_cp_bcg_capture = (
@@ -1806,6 +1808,7 @@ class PrefillCudaGraphRunner(BaseCudaGraphRunner):
                     capture_start_locs, device=self.device
                 ),
             }
+            for _t in shape_inputs.values(): sim.real_tensor(_t, "sglang.capture_inputs")
         if self._prefill_static_buffers is not None:
             s = self._prefill_static_buffers
             s["seq_lens"][:bs].copy_(shape_inputs["seq_lens"])
@@ -1813,7 +1816,7 @@ class PrefillCudaGraphRunner(BaseCudaGraphRunner):
             s["extend_prefix_lens"][:bs].zero_()
             s["extend_start_loc"][:bs].copy_(shape_inputs["extend_start_loc"])
             s["req_pool_indices"][:bs].copy_(
-                torch.arange(bs, device=s["req_pool_indices"].device)
+                sim.real_tensor(torch.arange(bs, device=s["req_pool_indices"].device), "sglang.capture_inputs")
             )
             s["orig_seq_lens"][:bs].copy_(shape_inputs["orig_seq_lens"])
             for name in _PREFILL_STATIC_FIELDS:

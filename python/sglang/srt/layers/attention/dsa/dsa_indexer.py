@@ -180,6 +180,7 @@ from sglang.srt.model_executor.forward_context import (
     get_token_to_kv_pool,
 )
 from sglang.srt.model_executor.runner import get_is_capture_mode
+from sundial import sim
 
 if TYPE_CHECKING:
     from sglang.srt.mem_cache.memory_pool import DSATokenToKVPool
@@ -2106,6 +2107,7 @@ class Indexer(DSANPUIndexerMixin, BaseFusedOp):
         cu_seqlens_q_full = None
         if global_topk_offset is None:
             cu_seqlens_q_full = torch.ones(q_offset, dtype=torch.int32, device=device)
+            sim.real_tensor(cu_seqlens_q_full, "sglang.dsa.cu_seqlens_q_full")
 
         assert seq_lens_expanded.shape[0] == q_offset, (
             f"seq_lens_expanded length mismatch: {seq_lens_expanded.shape[0]} != {q_offset}"

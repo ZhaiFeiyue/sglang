@@ -142,6 +142,7 @@ def resolve_forward_inputs(
         future_map.flush_deferred_relay()
     if batch.prefill_input_ids_cpu is not None:
         prefill_gpu = batch.prefill_input_ids_cpu.to(batch.device, non_blocking=True)
+        sim.real_tensor(prefill_gpu, "sglang.input_ids")
         if batch.mix_running_indices is not None:
             # Keep mix_running_indices (= the mixed-in running batch's req_pool_indices, freed
             # after merge_batch) alive on the forward stream until this gather completes.

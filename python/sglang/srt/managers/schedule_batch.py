@@ -94,6 +94,7 @@ from sglang.srt.observability.metrics_collector import DPBalanceStats, DPCoopera
 from sglang.srt.sampling.custom_logit_processor import has_first_row_only_processor
 from sglang.srt.sampling.sampling_batch_info import SamplingBatchInfo
 from sglang.srt.sampling.sampling_params_pool import SamplingRows
+from sundial import sim
 
 if TYPE_CHECKING:
     from typing import Any
@@ -761,6 +762,7 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
         self.seq_lens = torch.tensor(seq_lens, dtype=torch.int64, pin_memory=_pin).to(
             self.device, non_blocking=True
         )
+        sim.real_tensor(self.seq_lens, "sglang.seq_lens")
         self.seq_lens_cpu = torch.tensor(seq_lens, dtype=torch.int64)
 
         if not decoder_out_cache_loc:
@@ -851,10 +853,12 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
         seq_lens_tensor = torch.tensor(seq_lens, dtype=torch.int64, pin_memory=_pin).to(
             self.device, non_blocking=True
         )
+        sim.real_tensor(seq_lens_tensor, "sglang.seq_lens")
         seq_lens_cpu = torch.tensor(seq_lens, dtype=torch.int64)
         orig_seq_lens_tensor = torch.tensor(
             orig_seq_lens, dtype=torch.int32, pin_memory=_pin
         ).to(self.device, non_blocking=True)
+        sim.real_tensor(orig_seq_lens_tensor, "sglang.orig_seq_lens")
 
         # Set batch fields needed by alloc_for_extend
         self.prefix_lens = prefix_lens
@@ -1831,6 +1835,7 @@ class ScheduleBatch(ScheduleBatchDisaggregationDecodeMixin):
         keep_indices_device = direct_load_back_ints_to_device(
             keep_indices, self.device, non_blocking=True
         )
+        sim.real_tensor(keep_indices_device, "sglang.keep_indices")
 
         if self.model_config.is_encoder_decoder:
             self.encoder_lens = self.encoder_lens[keep_indices_device]

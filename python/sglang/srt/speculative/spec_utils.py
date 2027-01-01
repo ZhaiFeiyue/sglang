@@ -56,6 +56,7 @@ from sglang.srt.utils import (
 from sglang.srt.utils.async_probe import maybe_detect_oob
 from sglang.srt.utils.common import fast_topk
 from sglang.srt.utils.nvtx_utils import forward_nvtx_range
+from sundial import sim
 
 _is_cuda = is_cuda()
 _is_hip = is_hip()
@@ -669,9 +670,10 @@ def generate_simulated_accept_index(
     sim_accept_index = torch.full(
         (bs, spec_steps + 1), -1, dtype=torch.int32, device=accept_index.device
     )
-    sim_accept_index[:, :simulate_acc_len] = accept_indx_first_col + torch.arange(
+    sim.real_tensor(sim_accept_index, "sglang.sim_accept_index")
+    sim_accept_index[:, :simulate_acc_len] = accept_indx_first_col + sim.real_tensor(torch.arange(
         simulate_acc_len, device=accept_index.device
-    )
+    ), "sglang.sim_accept_arange")
     num_correct_drafts.fill_(simulate_acc_len - 1)
 
     if not use_real_draft_tokens:

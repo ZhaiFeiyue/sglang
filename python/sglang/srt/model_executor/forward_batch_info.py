@@ -89,6 +89,7 @@ from sglang.srt.utils.device import (
     is_cuda,
     is_pin_memory_available,
 )
+from sundial import sim
 
 if TYPE_CHECKING:
     from sglang.srt.beam_search.forward_inputs import BeamForwardInputs
@@ -1266,6 +1267,8 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
                     ret.extend_prefix_lens = torch.tensor(
                         extend_prefix_lens, dtype=torch.int32, pin_memory=pin_memory
                     ).to(device, non_blocking=True)
+                    sim.real_tensor(ret.extend_seq_lens, "sglang.extend_seq_lens")
+                    sim.real_tensor(ret.extend_prefix_lens, "sglang.extend_prefix_lens")
                 ret.extend_prefix_lens_cpu = list(extend_prefix_lens)
                 ret.extend_seq_lens_cpu = list(extend_seq_lens)
             else:
@@ -1774,18 +1777,21 @@ class ForwardBatch(ForwardBatchDeepSeekMHAMixin):
 
     def _pad_tensor_to_size(self, tensor: torch.Tensor, size: int, *, value: int = 0):
         if value == 0:
-            return torch.cat(
+            out = torch.cat(
                 [tensor, tensor.new_zeros(size - tensor.shape[0], *tensor.shape[1:])],
                 dim=0,
             )
         else:
-            return torch.cat(
+            out = torch.cat(
                 [
                     tensor,
                     tensor.new_full((size - tensor.shape[0], *tensor.shape[1:]), value),
                 ],
                 dim=0,
             )
+        if out.is_cuda and not out.is_floating_point():   # sundial: padded ids / lengths / slots are real
+            sim.real_tensor(out, "sglang.padded")
+        return out
 
     @property
     def logical_forward_mode(self) -> ForwardMode:
@@ -2555,7 +2561,9 @@ def compute_position_torch(
         ],
         axis=0,
     )
+    sim.real_tensor(positions, "sglang.positions")
     extend_start_loc = torch.zeros_like(extend_seq_lens)
+    sim.real_tensor(extend_start_loc, "sglang.extend_start_loc")
     extend_start_loc[1:] = torch.cumsum(extend_seq_lens[:-1], dim=0)
     return positions.to(torch.int64), extend_start_loc
 

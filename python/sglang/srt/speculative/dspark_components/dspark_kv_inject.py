@@ -14,6 +14,7 @@ from sglang.srt.mem_cache.kv.alloc.iteration_ids import Cols, IterationIds
 from sglang.srt.model_executor.forward_batch_info import compute_position
 from sglang.srt.speculative.ragged_verify import RaggedVerifyLayout
 from sglang.srt.utils import is_pin_memory_available
+from sundial import sim
 
 
 class PrefillPlacement(NamedTuple):
@@ -78,9 +79,11 @@ class TargetHiddenKvInjector:
         ctx_lens = torch.tensor(
             batch.extend_lens, dtype=torch.int32, pin_memory=pin_memory
         ).to(device, non_blocking=True)
+        sim.real_tensor(ctx_lens, "sglang.dspark.ctx_lens")
         draft_seq_lens = torch.tensor(
             batch.prefix_lens, dtype=torch.int32, pin_memory=pin_memory
         ).to(device, non_blocking=True)
+        sim.real_tensor(draft_seq_lens, "sglang.dspark.draft_seq_lens")
         positions, _ = compute_position(
             self.model_runner.prefill_attention_backend_str,
             draft_seq_lens,

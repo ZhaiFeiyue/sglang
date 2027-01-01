@@ -803,6 +803,7 @@ class DFlashWorkerV2(BaseSpecWorker):
         self._block_pos_offsets = build_block_pos_offsets(
             length=self.block_size, device=self.device
         )
+        sim.real_tensor(self._block_pos_offsets, "sglang.dflash.block_pos_offsets")
         self._draft_block_ids_buf: Optional[torch.Tensor] = None  # [cap_bs, block_size]
         self._draft_block_positions_buf: Optional[torch.Tensor] = (
             None  # [cap_bs, block_size]

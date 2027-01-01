@@ -354,6 +354,7 @@ class DSparkWorkerV2(BaseSpecWorker):
         self._block_pos_offsets = build_block_pos_offsets(
             length=self.verify_num_draft_tokens, device=self.device
         )
+        sim.real_tensor(self._block_pos_offsets, "sglang.dspark.block_pos_offsets")
         # Verify-window positions, cache locs and the draft anchor column in one launch.
         self._prepare_inputs_once = (
             envs.SGLANG_OPT_DSV41_DSPARK_PREPARE_INPUTS_ONCE.get()
@@ -424,6 +425,7 @@ class DSparkWorkerV2(BaseSpecWorker):
             if self._simulate_acc_len > 0
             else None
         )
+        sim.real_tensor(self._simulated_num_correct_drafts, "sglang.dspark.simulated_correct_len")
         # The simulated acceptance draw (and sim bonus seed) before the draft launch,
         # where the host waits on the previous verify anyway; off with real acceptance.
         self._sim_draw_ahead = sim_draw_ahead_enabled(

@@ -255,6 +255,7 @@ class PrefillScheduleBuffers:
         self.fused = rows <= MAX_FUSED_ROWS
         if not self.fused:
             self.storage = torch.empty(2 * rows, dtype=torch.int32, device=device)
+            sim.real_tensor(self.storage, "sglang.dsv4.prefill_schedule")
             # Identity rows over their whole window; constant across refreshes,
             # so these two dispatches happen once per buffer, not per build.
             self.row_to_batch = self.storage[0:rows]
@@ -265,6 +266,7 @@ class PrefillScheduleBuffers:
             self.safe = self.total_splits = None
             return
         self.storage = torch.empty(5 * rows + 2, dtype=torch.int32, device=device)
+        sim.real_tensor(self.storage, "sglang.dsv4.prefill_schedule")
         self.chunks = self.storage[0:rows]
         self.incl = self.storage[rows : 2 * rows]
         self.excl = self.storage[2 * rows : 3 * rows]

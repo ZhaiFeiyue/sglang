@@ -665,6 +665,7 @@ class DraftBlockProposer:
                 dtype=torch.long,
                 device=device,
             )
+            sim.real_tensor(buf, "sglang.dspark.draft_block_ids")
             self._draft_block_ids_buf = buf
         return buf[:bs]
 

@@ -164,6 +164,7 @@ class PagedTokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
         if _is_hip and torch.cuda.is_available():
             try:
                 _warmup = torch.arange(1024, dtype=torch.int64, device=device)
+                sim.real_tensor(_warmup, "sglang.warmup")
                 _ = torch.unique(_warmup // page_size)
                 torch.cuda.synchronize()
             except Exception:

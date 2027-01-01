@@ -165,6 +165,7 @@ def _accept_sampling_core(
             )
         else:
             cap_trim_lens = torch.zeros_like(correct_len)
+            sim.real_tensor(cap_trim_lens, "sglang.dspark.cap_trim_lens")
         return correct_len, cap_trim_lens, accept_index, predicts
     if plain:
         target_probs = SoftmaxTemp.execute(
@@ -227,6 +228,7 @@ def _accept_sampling_core(
         )
     else:
         cap_trim_lens = torch.zeros_like(correct_len)
+        sim.real_tensor(cap_trim_lens, "sglang.dspark.cap_trim_lens")
     return correct_len, cap_trim_lens, accept_index, predicts
 
 
@@ -823,6 +825,7 @@ def accept_greedy(
         target_predict=target_predict,
     )
     cap_trim_lens = torch.zeros_like(correct_len)
+    sim.real_tensor(cap_trim_lens, "sglang.dspark.cap_trim_lens")
     if cutoff_verify_lens is not None:
         correct_len, cap_trim_lens = CapCorrectLen.execute(
             correct_len=correct_len, verify_lens=cutoff_verify_lens
@@ -876,6 +879,7 @@ def accept_greedy_triton(
         target_predict=target_predict,
     )
     cap_trim_lens = torch.zeros_like(correct_len)
+    sim.real_tensor(cap_trim_lens, "sglang.dspark.cap_trim_lens")
     if cutoff_verify_lens is not None:
         correct_len, cap_trim_lens = CapCorrectLen.execute(
             correct_len=correct_len, verify_lens=cutoff_verify_lens

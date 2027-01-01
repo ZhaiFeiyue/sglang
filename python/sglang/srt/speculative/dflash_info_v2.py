@@ -18,6 +18,7 @@ from sglang.srt.mem_cache.allocation_sizing import (
 from sglang.srt.mem_cache.capacity import tokens_fit
 from sglang.srt.speculative.spec_info import SpecInput, SpecInputType
 from sglang.srt.utils.device import is_pin_memory_available
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -155,9 +156,11 @@ class DFlashDraftInputV2(SpecInput):
             self._prepare_cur_kv_lens_gpu_buf = torch.empty(
                 (capacity,), dtype=torch.int32, device=device
             )
+            sim.real_tensor(self._prepare_cur_kv_lens_gpu_buf, "sglang.dflash.cur_kv_lens")
             self._prepare_nxt_kv_lens_gpu_buf = torch.empty(
                 (capacity,), dtype=torch.int32, device=device
             )
+            sim.real_tensor(self._prepare_nxt_kv_lens_gpu_buf, "sglang.dflash.nxt_kv_lens")
 
     @classmethod
     def create_idle_input(cls, device: torch.device) -> "DFlashDraftInputV2":

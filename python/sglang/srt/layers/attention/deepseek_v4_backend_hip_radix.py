@@ -119,6 +119,7 @@ from sglang.srt.runtime_context import (
 )
 from sglang.srt.speculative.eagle_utils import per_step_draft_out_cache_loc
 from sglang.srt.utils import ceil_align, is_gfx95_supported
+from sundial import sim
 
 if TYPE_CHECKING:
     from flash_mla.flash_mla_interface import FlashMLASchedMeta
@@ -1520,6 +1521,7 @@ class DeepseekV4HipRadixBackend(
             extend_seq_lens = extend_seq_lens.to(
                 device=seq_lens.device, dtype=seq_lens.dtype
             )
+        sim.real_tensor(extend_seq_lens, "sglang.dsv4.verify_extend_seq_lens")
         extend_seq_lens = torch.minimum(extend_seq_lens, seq_lens).clamp_min_(1)
 
         seq_lens_casual, req_pool_indices_repeated = (
@@ -1968,6 +1970,7 @@ class DeepseekV4HipRadixBackend(
                 out_cache_loc = torch.zeros(num_tokens, **self.cuda_int32_kwargs)
             else:
                 out_cache_loc = None
+            sim.real_tensor(out_cache_loc, "sglang.dsv4.capture_out_cache_loc")
             actual_forward_mode = forward_batch.forward_mode
             seq_lens_cpu = seq_lens.cpu() if self.needs_cpu_seq_lens else None
         else:
@@ -1990,6 +1993,9 @@ class DeepseekV4HipRadixBackend(
                 bs, dtype=req_pool_indices.dtype, device=device
             )
             out_cache_loc = torch.zeros(bs, dtype=torch.int64, device=device)
+            sim.real_tensor(seq_lens, "sglang.dsv4.idle_replay")
+            sim.real_tensor(req_pool_indices, "sglang.dsv4.idle_replay")
+            sim.real_tensor(out_cache_loc, "sglang.dsv4.idle_replay")
 
         seq_lens = seq_lens[:bs]
         req_pool_indices = req_pool_indices[:bs]
@@ -2009,6 +2015,7 @@ class DeepseekV4HipRadixBackend(
                 mode="constant",
                 value=0,
             )
+            sim.real_tensor(out_cache_loc_padded, "sglang.dsv4.out_cache_loc_padded")
             temp_metadata = self.init_forward_metadata_decode(
                 max_seq_len=chosen_max_seq_len,
                 req_pool_indices=req_pool_indices,
@@ -2055,6 +2062,7 @@ class DeepseekV4HipRadixBackend(
                 mode="constant",
                 value=0,
             )
+            sim.real_tensor(out_cache_loc_padded, "sglang.dsv4.out_cache_loc_padded")
             temp_metadata = self.init_forward_metadata_target_verify(
                 max_seq_len=chosen_max_seq_len,
                 req_pool_indices=req_pool_indices,
@@ -2761,7 +2769,7 @@ class DeepseekV4HipRadixBackend(
         # output_size skips the implicit sum() D2H, but it must equal L:
         # exact_num_tokens tells whether num_tokens does.
         bid = torch.repeat_interleave(
-            torch.arange(bs, device=device, dtype=torch.int64),
+            sim.real_tensor(torch.arange(bs, device=device, dtype=torch.int64), "sglang.dsv4.arange"),
             extend_seq_lens,
             output_size=num_tokens if exact_num_tokens else None,
         )
@@ -3560,13 +3568,13 @@ class DeepseekV4HipRadixBackend(
         seq_lens: torch.Tensor,
         req_pool_indices: torch.Tensor,
     ):
-        seq_lens_casual = seq_lens[:, None] + torch.arange(
+        seq_lens_casual = seq_lens[:, None] + sim.real_tensor(torch.arange(
             -qo_len + 1, 1, **self.cuda_int32_kwargs
-        )
+        ), "sglang.dsv4.arange")
         seq_lens_casual = seq_lens_casual.flatten()
-        idx_to_req_repeated = torch.arange(
+        idx_to_req_repeated = sim.real_tensor(torch.arange(
             bs, **self.cuda_int32_kwargs
-        ).repeat_interleave(qo_len)
+        ), "sglang.dsv4.arange").repeat_interleave(qo_len)
         req_pool_indices_repeated = req_pool_indices[idx_to_req_repeated]
         return seq_lens_casual, req_pool_indices_repeated
 
