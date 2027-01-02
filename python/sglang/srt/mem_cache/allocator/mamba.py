@@ -25,7 +25,6 @@ from __future__ import annotations
 from typing import Iterator, Optional
 
 import torch
-from sundial import sim
 
 
 class MambaSlotAllocator:
@@ -96,4 +95,3 @@ class MambaSlotAllocator:
         self.free_slots = torch.arange(
             1, self.size + 1, dtype=torch.int64, device=self.device
         )
-        sim.real_tensor(self.free_slots, "mamba_free")

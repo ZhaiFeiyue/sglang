@@ -31,7 +31,6 @@ from sglang.srt.runtime_context import (
     get_parallel,
     get_resources,
 )
-from sundial import sim
 
 if TYPE_CHECKING:
     from sglang.srt.configs.model_config import ModelConfig
@@ -315,8 +314,6 @@ class ExpertLocationMetadata:
             (0, physical_capacity - logical_to_all_physical_map.shape[-1]),
             value=-1,
         )
-        sim.real_tensor(physical_to_logical_map, "sglang.eplb.physical_to_logical_map")
-        sim.real_tensor(logical_to_all_physical_map_padded, "sglang.eplb.logical_to_all_physical_map")
 
         logical_to_all_physical_map_num_valid = torch.count_nonzero(
             logical_to_all_physical_map != -1, dim=-1

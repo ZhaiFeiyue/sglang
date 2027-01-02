@@ -2,7 +2,6 @@ import logging
 from typing import Dict, Optional, Tuple
 
 import torch
-from sundial import sim
 
 from sglang.kernels.ops.memory.allocator import get_and_clear_swa_pages
 from sglang.srt.mem_cache.allocator.base import BaseTokenToKVPoolAllocator
@@ -118,7 +117,6 @@ class SWATokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
                 torch.tensor([-1], dtype=torch.int64, device=device),
             ]
         )
-        sim.real_tensor(self.full_to_swa_index_mapping, "kv_free")
 
         self.need_sort = need_sort
         self.free_pages = None
@@ -832,7 +830,6 @@ class PureSWATokenToKVPoolAllocator(SWATokenToKVPoolAllocator):
                 torch.tensor([-1], dtype=torch.int64, device=device),
             ]
         )
-        sim.real_tensor(self.full_to_swa_index_mapping, "kv_free")
 
         self.free_pages = None
         self.release_pages = None

@@ -154,7 +154,6 @@ from sglang.srt.utils import (
     print_warning_once,
 )
 from sglang.srt.utils.torch_memory_saver_adapter import TorchMemorySaverAdapter
-from sundial import sim
 
 _IS_GFX95 = is_gfx95_supported()
 if _IS_GFX95:
@@ -1867,7 +1866,6 @@ class DeepseekSparseAttnBackend(
                     )
                 ]
             )
-            sim.real_tensor(seqlens_expanded, "sglang.dsa.seqlens_expanded")
             if use_kpool:
                 kpool_inputs.full_real_page_table = self._transform_table_1_to_real(
                     page_table
@@ -2251,9 +2249,6 @@ class DeepseekSparseAttnBackend(
         ks_cpu = None if ks_cpu_list is None else torch.cat(ks_cpu_list)
         ke = torch.cat(ke_list, dim=0)
         token_to_batch_idx = torch.cat(token_to_batch_idx, dim=0)
-        sim.real_tensor(ks, "sglang.dsa.ks")
-        sim.real_tensor(ke, "sglang.dsa.ke")
-        sim.real_tensor(token_to_batch_idx, "sglang.dsa.token_to_batch_idx")
         if bs_idx is not None:
             assert can_dsa_prefill_cp_interleave(forward_batch)
             split_per_token = get_cp_strategy().shard_local_tokens
@@ -2478,7 +2473,6 @@ class DeepseekSparseAttnBackend(
                     )
                 ]
             )
-            sim.real_tensor(seqlens_expanded, "sglang.dsa.seqlens_expanded")
             dsa_cache_seqlens_int32 = compute_dsa_seqlens(
                 seqlens_expanded,
                 dsa_index_topk=self.dsa_index_topk,
@@ -2705,7 +2699,6 @@ class DeepseekSparseAttnBackend(
                     dtype=torch.int32,
                     device=self.device,
                 )
-                sim.real_tensor(extend_seq_lens, "sglang.dsa.extend_seq_lens")
                 seqlens_expanded = seqlens_expand_triton(
                     extend_seq_lens,
                     cache_seqlens,
@@ -2737,7 +2730,6 @@ class DeepseekSparseAttnBackend(
                 dtype=torch.int32,
                 device=self.device,
             )
-            sim.real_tensor(extend_seq_lens, "sglang.dsa.extend_seq_lens")
 
             if (
                 (is_cuda() or _is_hip) and self.dsa_index_kpool <= 1

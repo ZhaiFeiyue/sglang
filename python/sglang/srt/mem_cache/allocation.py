@@ -432,7 +432,6 @@ def _prefix_last_locs(
         if len(t) == 0:
             if no_prefix is None:
                 no_prefix = torch.full((1,), -1, dtype=torch.int64, device=device)
-                sim.real_tensor(no_prefix, "sglang.last_loc")
             last_locs.append(no_prefix)
         elif not in_place:
             last_locs.append(t[-1:])
@@ -477,8 +476,6 @@ def alloc_for_extend(
     )
     prefix_lens_device = prefix_lens_cpu.to(batch.device, non_blocking=True)
     extend_lens_device = extend_lens_cpu.to(batch.device, non_blocking=True)
-    sim.real_tensor(prefix_lens_device, "sglang.prefix_lens")
-    sim.real_tensor(extend_lens_device, "sglang.extend_lens")
 
     storage = kv_storage_of(batch.req_to_token_pool, batch.token_to_kv_pool_allocator)
     # Allocate req slots (raises RuntimeError if the pool is exhausted)
@@ -492,7 +489,6 @@ def alloc_for_extend(
         req_pool_indices, dtype=torch.int64, pin_memory=pin_memory
     )
     req_pool_indices_device = req_pool_indices_cpu.to(batch.device, non_blocking=True)
-    sim.real_tensor(req_pool_indices_device, "sglang.req_pool_indices")
 
     # Admission already charged HiSparse scratch; allocate it with the request
     # slot so subsequent scheduling sees the remaining physical capacity.

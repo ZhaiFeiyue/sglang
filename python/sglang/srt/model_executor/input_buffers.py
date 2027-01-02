@@ -7,7 +7,6 @@ from typing import Collection, Dict, Tuple
 import torch
 
 from sglang.srt.utils import is_npu
-from sundial import sim
 
 # Process-wide pool keyed by (name, numel, dtype, device); see share_input_buffer.
 _PoolKey = Tuple[str, int, torch.dtype, torch.device]
@@ -39,8 +38,6 @@ def share_input_buffer(name: str, new_buffer: torch.Tensor) -> torch.Tensor:
     if canonical is None:
         _forward_input_buffer_pool[key] = new_buffer
         canonical = new_buffer
-        if not new_buffer.is_floating_point():   # sundial: graph input buffers (ids, lengths, slots) are real
-            sim.real_tensor(new_buffer, "sglang.graph_input")
     return canonical.as_strided(new_buffer.size(), new_buffer.stride())
 
 

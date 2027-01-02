@@ -1158,7 +1158,6 @@ def _tree_accept(
 
     sim.synth_token_ids(predict, "sample", "sglang.eagle.predict")
     sim.fill(accept_index, "accept_index", "sglang.eagle.accept_index", nodes=verify_input.draft_token_num)
-    sim.real_tensor(num_correct_drafts, "sglang.eagle.num_correct_drafts")
     if SIMULATE_ACC_LEN > 0 and accept_lens is None:
         # Do simulation. The helper builds (and returns) a replacement
         # accept_index of width spec_steps + 1, so pass max_tree_depth - 1

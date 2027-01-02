@@ -4,7 +4,6 @@ import weakref
 from typing import TYPE_CHECKING
 
 import torch
-from sundial import sim
 
 from sglang.srt.mem_cache.allocator.base import BaseTokenToKVPoolAllocator
 from sglang.srt.mem_cache.allocator.paged import PagedTokenToKVPoolAllocator
@@ -62,7 +61,6 @@ class HiSparseAllocatorBase(BaseTokenToKVPoolAllocator):
                 torch.tensor([-1], dtype=torch.int64, device=self.device),
             ]
         )
-        sim.real_tensor(self.full_to_hisparse_device_index_mapping, "kv_free")
         mapped_pool.register_mapping(
             weakref.proxy(self.full_to_hisparse_device_index_mapping)
         )

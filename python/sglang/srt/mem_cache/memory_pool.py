@@ -38,7 +38,6 @@ import numpy as np
 import torch
 import triton
 import triton.language as tl
-from sundial import sim
 
 from sglang.kernels.ops.kvcache.cache_move import (
     copy_all_layer_kv_cache_func,
@@ -507,7 +506,6 @@ class ReqToTokenPool:
             self.req_to_token = torch.zeros(
                 (self._alloc_size, row_width), dtype=torch.int32, device=device
             )
-        sim.real_tensor(self.req_to_token, "req_to_token")
         self.free_slots = list(range(1, self._alloc_size))
         self.req_generation = torch.zeros(self._alloc_size, dtype=torch.int64)
         self._aux_cache: Any = None

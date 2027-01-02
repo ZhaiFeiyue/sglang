@@ -44,7 +44,6 @@ from typing import (
 import msgspec
 import numpy as np
 import torch
-from sundial import sim
 import torch.distributed as dist
 
 from sglang.srt.configs.mamba_utils import Mamba2CacheParams
@@ -286,7 +285,6 @@ class DecodeReqToTokenPool:
                 dtype=torch.int32,
                 device=device,
             )
-        sim.real_tensor(self.req_to_token, "req_to_token")
 
         self.free_slots = list(range(1, self._alloc_size))
         # Slot-reuse generation counter; mirrors ReqToTokenPool. Required even

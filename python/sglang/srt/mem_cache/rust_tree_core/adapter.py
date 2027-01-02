@@ -84,15 +84,6 @@ from sglang.srt.mem_cache.utils import (
 from sglang.srt.multimodal.cache.prefix_identity import MediaPrefixIdentity
 from sglang.srt.runtime_context import get_exec
 from sglang.srt.utils import assert_int64_array
-from sundial import sim
-
-
-def _real(t):
-    """sundial: the native tree core makes its device KV indices (node values) with a factory and a copy of the inserted
-    value, so they are host values in the sim; they drive the KV allocator, the frees and the HiCache transfers (real)"""
-    if isinstance(t, torch.Tensor) and t.is_cuda and not t.is_floating_point():
-        sim.real_tensor(t, "sglang.tree_core_value")
-    return t
 
 if TYPE_CHECKING:
     from sglang.srt.managers.req import Req
@@ -223,9 +214,9 @@ def _cache_action_from_tagged(action: tuple, ids: _CoreIds) -> CacheAction:
     """Build the Python CacheAction for one of the binding's tagged tuples."""
     tag = action[0]
     if tag == "free_device_kv":
-        return FreeDeviceKV(indices=[_real(t) for t in action[1]])
+        return FreeDeviceKV(indices=list(action[1]))
     if tag == "free_device_kv_full_only":
-        return FreeDeviceKVFullOnly(indices=[_real(t) for t in action[1]], tree_owned=action[2])
+        return FreeDeviceKVFullOnly(indices=list(action[1]), tree_owned=action[2])
     if tag == "backup_kv":
         return BackupKV(node_ids=list(action[1]))
     if tag == "mamba_evict_excess_path_states":
@@ -239,7 +230,7 @@ def _cache_action_from_tagged(action: tuple, ids: _CoreIds) -> CacheAction:
         )
     if tag == "free_component_device_slot":
         return FreeComponentDeviceSlot(
-            component_type=ids.tree(action[1]), indices=[_real(t) for t in action[2]]
+            component_type=ids.tree(action[1]), indices=list(action[2])
         )
     if tag == "free_component_host_slot":
         return FreeComponentHostSlot(
@@ -329,7 +320,7 @@ def _transfer_from_binding(
     return PoolTransfer(
         name=names.get(name) or name,
         host_indices=host_indices,
-        device_indices=_real(device_indices),
+        device_indices=device_indices,
         keys=keys,
         hit_policy=PoolHitPolicy(hit_policy),
         nodes_to_load=nodes_to_load,
@@ -493,7 +484,7 @@ class RustUnifiedTreeCore(UnifiedTreeCoreInterface):
         for component, delta in binding_result.tracker.items():
             result.tracker[self._ids.tree(component)] = delta
         for component, tensors in binding_result.new_device_frees.items():
-            result.device_frees[self._ids.tree(component)].extend(_real(t) for t in tensors)
+            result.device_frees[self._ids.tree(component)].extend(tensors)
         for component, tensors in binding_result.new_host_frees.items():
             result.host_frees[self._ids.tree(component)].extend(tensors)
         result.cache_actions.extend(
@@ -1019,7 +1010,7 @@ class RustUnifiedTreeCore(UnifiedTreeCoreInterface):
     def collect_full_device_indices(
         self, from_node_id: NodeId, until_node_id: NodeId
     ) -> torch.Tensor:
-        return _real(self._binding.collect_full_device_indices(from_node_id, until_node_id))
+        return self._binding.collect_full_device_indices(from_node_id, until_node_id)
 
     def begin_insert(self, params: InsertParams) -> InsertStepResult:
         key = params.key
@@ -1536,9 +1527,9 @@ class RustUnifiedTreeCore(UnifiedTreeCoreInterface):
     def get_component_device_value(
         self, node_id: NodeId, component_type: ComponentType
     ) -> Optional[torch.Tensor]:
-        return _real(self._binding.get_component_device_value(
+        return self._binding.get_component_device_value(
             node_id, self._ids.core(component_type)
-        ))
+        )
 
     def component_has_host_value_only(
         self, node_id: NodeId, component_type: ComponentType

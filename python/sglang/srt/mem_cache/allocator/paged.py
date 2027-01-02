@@ -18,7 +18,6 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Optional, Tuple
 
 import torch
-from sundial import sim
 
 from sglang.kernels.ops.memory.allocator import (
     alloc_decode_kernel,
@@ -164,7 +163,6 @@ class PagedTokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
         if _is_hip and torch.cuda.is_available():
             try:
                 _warmup = torch.arange(1024, dtype=torch.int64, device=device)
-                sim.real_tensor(_warmup, "sglang.warmup")
                 _ = torch.unique(_warmup // page_size)
                 torch.cuda.synchronize()
             except Exception:
@@ -440,7 +438,6 @@ class PagedTokenToKVPoolAllocator(BaseTokenToKVPoolAllocator):
         self.free_pages = torch.arange(
             1, self.num_pages + 1, dtype=torch.int64, device=self.device
         )
-        sim.real_tensor(self.free_pages, "kv_free")
         self.free_group = None
         self.free_page_ids_group = []
         # need_sort only: freed pages wait here, unsorted, until an alloc runs short.

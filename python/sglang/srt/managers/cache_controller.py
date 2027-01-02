@@ -178,7 +178,7 @@ class CacheOperation:
             PoolTransfer(
                 name=transfers[0].name,
                 host_indices=cat_or_none(t.host_indices for t in transfers),
-                device_indices=sim.real_tensor(cat_or_none(t.device_indices for t in transfers), "sglang.hicache.device_indices"),
+                device_indices=cat_or_none(t.device_indices for t in transfers),
                 keys=[key for t in transfers if t.keys for key in t.keys] or None,
                 hit_policy=transfers[0].hit_policy,
                 indices_from_pool=transfers[0].indices_from_pool,

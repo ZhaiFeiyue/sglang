@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING, Any, Optional, Sequence
 
 import msgspec
 import torch
-from sundial import sim
 
 from sglang.kernels.ops.speculative.gather_spec_extras import gather_spec_extras
 from sglang.srt.environ import envs
@@ -142,7 +141,6 @@ def resolve_forward_inputs(
         future_map.flush_deferred_relay()
     if batch.prefill_input_ids_cpu is not None:
         prefill_gpu = batch.prefill_input_ids_cpu.to(batch.device, non_blocking=True)
-        sim.real_tensor(prefill_gpu, "sglang.input_ids")
         if batch.mix_running_indices is not None:
             # Keep mix_running_indices (= the mixed-in running batch's req_pool_indices, freed
             # after merge_batch) alive on the forward stream until this gather completes.
@@ -402,8 +400,6 @@ class FutureMap:
             and _offered_relay.new_seq_lens.shape[0] == self.req_pool_size
         ):
             self._adopt_relay(_offered_relay)
-        sim.real_tensor(self.new_seq_lens_buf, "future_map")
-        sim.real_tensor(self.output_tokens_buf, "future_map")
 
     def _adopt_relay(self, relay: FutureRelayBuffers) -> None:
         if _DEBUG_ASSERT:
