@@ -5,6 +5,7 @@ import os
 from typing import TYPE_CHECKING, List, Optional, Tuple
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.memory.small_copy import try_small_copy
 from sglang.kernels.ops.speculative.cache_locs import (
@@ -3119,6 +3120,8 @@ class DFlashWorkerV2(BaseSpecWorker):
         if new_seq_lens is None:
             new_seq_lens = prefix_lens + accept_lens.to(prefix_lens.dtype)
 
+        sim.synth_token_ids(bonus_tokens, "sample", "sglang.dflash.bonus")
+        sim.synth_token_ids(accept_tokens, "sample", "sglang.dflash.out_tokens")
         return BlockAccept(
             num_correct_drafts=num_correct_drafts,
             bonus_tokens=bonus_tokens,

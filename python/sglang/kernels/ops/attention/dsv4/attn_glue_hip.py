@@ -8,6 +8,7 @@ from typing import Dict, Optional, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
 @triton.jit
@@ -149,6 +150,7 @@ def expand_index_page_table(
     return out
 
 
+@sim.kernel("sim::sglang::low_ratio_compression_metadata_kernel")
 @triton.jit
 def _low_ratio_compression_metadata_kernel(
     seq_lens_ptr,
@@ -221,6 +223,7 @@ def low_ratio_compression_metadata(
     return out
 
 
+@sim.kernel("sim::sglang::sparse_buffers_kernel")
 @triton.jit
 def _sparse_buffers_kernel(
     c4_clamp1_ptr,

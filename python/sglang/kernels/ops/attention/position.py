@@ -1,6 +1,7 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
 def compute_position_triton(
@@ -29,6 +30,7 @@ def compute_position_triton(
     return positions, extend_start_loc
 
 
+@sim.kernel("sim::sglang::compute_position_kernel")
 @triton.jit
 def compute_position_kernel(
     positions,

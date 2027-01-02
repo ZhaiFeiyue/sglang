@@ -5,6 +5,7 @@ from typing import Optional
 
 import msgspec
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.embeddings.engram_hash import engram_commit_history
 from sglang.kernels.ops.sampling import argmax as sampling_argmax
@@ -1180,6 +1181,7 @@ def build_block_accept(
                 .to(bonus.dtype)
                 .view_as(bonus)
             )
+            sim.synth_token_ids(bonus, "sample", "sglang.dspark.sim_bonus")
     tp_sync.sync(sync_site, correct_len)
     tp_sync.sync(sync_site, bonus)
     tp_sync.sync(sync_site, cap_trim_lens)

@@ -77,6 +77,7 @@ from huggingface_hub import HfApi, hf_hub_download
 from torch import nn
 from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 from transformers.utils import SAFE_WEIGHTS_INDEX_NAME
+from sundial import sim
 
 from sglang.srt.configs.load_config import LoadConfig, LoadFormat
 from sglang.srt.configs.shared_experts import SharedExpertsConfig
@@ -1614,6 +1615,10 @@ class DummyModelLoader(BaseModelLoader):
             # NOTE(woosuk): For accurate performance evaluation, we assign
             # random values to the weights.
             initialize_dummy_weights(model)
+            sim.dummy_weights(model, "sglang.dummy_weights")   # sundial: the scale facts of the sim (HW: nothing)
+            ckpt = sim.ckpt_stream(model, "sglang.ckpt_stream")   # sundial: checkpoint headers (HW, no table: empty)
+            if ckpt:   # the load observer sees the checkpoint stream of a real load
+                collections.deque(monokernel_weights_iterator(model=model, weights=ckpt), maxlen=0)
 
             post_load_weights(model)
 

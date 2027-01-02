@@ -3,6 +3,7 @@ from typing import NamedTuple, Optional, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
 @triton.jit
@@ -65,6 +66,7 @@ def fill_all_compressed_indices(
     )
 
 
+@sim.kernel("sim::sglang::init_compressed_attn_metadata_kernel")
 @triton.jit(do_not_specialize=["bs", "num_write_tokens", "c128_cur_max_seq_len"])
 def _init_compressed_attn_metadata_kernel(
     seq_lens_ptr,

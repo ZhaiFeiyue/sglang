@@ -3,6 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Optional
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.speculative.cache_locs import (
     assign_draft_cache_locs_contiguous_func,
@@ -785,6 +786,7 @@ def run_eagle_verify(
         )
     if post is not None:
         predict, accept_lens, accept_index, new_seq_lens, bonus_tokens, extend = post
+        sim.synth_token_ids(bonus_tokens, "sample", "sglang.eagle.bonus")
         assert not batch.sampling_info.facts.edits_logits
         accept = verify.commit(
             TreeAccept(
@@ -902,6 +904,7 @@ def run_eagle_verify(
     elif batch.forward_mode.is_idle():
         bonus_tokens = torch.empty((0,), device=device, dtype=torch.int32)
 
+    sim.synth_token_ids(bonus_tokens, "sample", "sglang.eagle.bonus")
     if finalize_tree_path and not batch.forward_mode.is_idle() and topk > 1:
         # topk == 1 needs nothing here: the accepted path is already the front
         # chain, so the whole compaction is an identity transform.

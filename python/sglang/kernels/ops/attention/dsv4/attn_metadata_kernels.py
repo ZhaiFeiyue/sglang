@@ -8,6 +8,7 @@ import triton
 import triton.language as tl
 
 from sglang.srt.utils.device import async_h2d
+from sundial import sim
 
 
 def _inputs_on_cuda(*args, **kwargs) -> bool:
@@ -161,6 +162,7 @@ def expand_prefill_causally(
     )
 
 
+@sim.kernel("sim::sglang::expand_prefill_causally_kernel")
 @triton.jit
 def _expand_prefill_causally_kernel(
     req_pool_ptr,

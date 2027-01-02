@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, NamedTuple, Optional
 
 import msgspec
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.speculative.dspark.dspark_draft_model import (
     MarkovGreedyStep,
@@ -612,6 +613,7 @@ class DraftBlockProposer:
                     draft_tokens=draft_block.draft_tokens,
                     confidence_features=confidence_features,
                 )
+        sim.synth_token_ids(draft_block.draft_tokens, "draft", "sglang.dspark.draft")
         proposal_block_ids = (
             draft_block_ids
             if self.sample_from_anchor

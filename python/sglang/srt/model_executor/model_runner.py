@@ -24,6 +24,7 @@ from dataclasses import dataclass
 from typing import Callable, List, Optional, Union
 
 import torch
+from sundial import sim
 import torch.distributed as dist
 
 from sglang.srt.beam_search.trie_output_head import configure_model_trie_output_heads
@@ -849,6 +850,7 @@ class ModelRunner:
         self.init_token_oracle()
         self.sampler = create_sampler()
         self.load_model()
+        sim.init(self)   # the sim's C time path loads here: after the model load, before the KV pool and the graphs
         self._prepare_loaded_model()
 
     @_in_model_scope

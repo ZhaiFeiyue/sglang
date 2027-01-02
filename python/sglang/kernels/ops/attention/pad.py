@@ -1,6 +1,7 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
 @triton.jit
@@ -324,6 +325,7 @@ def unpad_draft_extend_output(
     return output[:total_tokens, :, :]
 
 
+@sim.kernel("sim::sglang::seqlens_expand_kernel")
 @triton.jit
 def seqlens_expand_kernel(
     extend_seq_lens_ptr,  # [N]

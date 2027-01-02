@@ -20,6 +20,7 @@ from sglang.srt.speculative.dflash_utils import (
     build_speculative_verify_target_probs,
 )
 from sglang.srt.utils import is_hip, is_npu
+from sundial import sim
 
 try:
     from sglang.kernels.ops.speculative.dspark.dspark_accept_split import (
@@ -940,6 +941,7 @@ def finalize_accept_lens(
     )
 
 
+@sim.kernel("sim::sglang::finalize_accept_lens_kernel")
 @triton.jit
 def _finalize_accept_lens_kernel(
     correct_len_ptr,

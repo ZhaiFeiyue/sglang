@@ -3,8 +3,10 @@ from __future__ import annotations
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
+@sim.kernel("sim::sglang::write_req_to_token_pool_triton")
 @triton.jit
 def write_req_to_token_pool_triton(
     req_to_token_ptr,  # [max_batch, max_context_len]
@@ -60,6 +62,7 @@ def write_req_to_token_pool_triton(
 
 
 # Same num_tokens rationale as get_last_loc_kernel below.
+@sim.kernel("sim::sglang::get_last_loc_safe_kernel")
 @triton.jit(do_not_specialize=["num_tokens", "req_to_token_stride"])
 def _get_last_loc_safe_kernel(
     req_to_token,

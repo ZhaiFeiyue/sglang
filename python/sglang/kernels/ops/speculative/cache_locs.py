@@ -16,6 +16,7 @@ from sglang.srt.utils import (
     is_xpu,
     next_power_of_2,
 )
+from sundial import sim
 
 _is_cpu = is_cpu()
 _is_cuda = is_cuda()
@@ -39,6 +40,7 @@ def _get_oot_speculative_cache_locs_fn() -> Callable[..., torch.Tensor] | None:
     return current_platform.get_speculative_cache_locs_fn()
 
 
+@sim.kernel("sim::sglang::assign_draft_cache_locs_contiguous")
 @triton.jit(do_not_specialize=["BS"])
 def assign_draft_cache_locs_contiguous(
     req_pool_indices,
@@ -157,6 +159,7 @@ def _load_token_ids(
     return ids
 
 
+@sim.kernel("sim::sglang::generate_draft_decode_kv_indices")
 @triton.jit
 def generate_draft_decode_kv_indices(
     req_pool_indices,
@@ -542,6 +545,7 @@ def assign_extend_cache_locs(
         save_offset += BLOCK_SIZE
 
 
+@sim.kernel("sim::sglang::assign_extend_cache_locs_uniform")
 @triton.jit
 def assign_extend_cache_locs_uniform(
     req_pool_indices,

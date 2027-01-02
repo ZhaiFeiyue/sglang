@@ -1,6 +1,7 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 # The request-to-token assignment scan still specializes on this width.
 # Paged extend/decode allocation below uses fixed blocks for every batch size.
@@ -11,6 +12,7 @@ def batch_scan_width(bs: int) -> int:
     return max(1 << max(bs - 1, 0).bit_length(), _MIN_BATCH_SCAN_WIDTH)
 
 
+@sim.kernel("sim::sglang::get_and_clear_swa_pages_kernel")
 @triton.jit(
     do_not_specialize=["num_pages", "full_page_representatives", "index_stride"]
 )
@@ -122,6 +124,7 @@ def get_and_clear_swa_pages(
 # pays an extra ~100ms JIT for that kernel variant. do_not_specialize skips
 # that specialization so only one kernel is ever compiled; the perf cost is
 # negligible (this kernel runs in ~10us and only loads ~4KB through this ptr).
+@sim.kernel("sim::sglang::alloc_extend_kernel")
 @triton.jit(do_not_specialize=["free_page_ptr"])
 def alloc_extend_kernel(
     pre_lens_ptr,
@@ -217,6 +220,7 @@ def alloc_extend_kernel(
 
 
 # Same free_page_ptr alignment rationale as alloc_extend_kernel above.
+@sim.kernel("sim::sglang::alloc_decode_kernel")
 @triton.jit(do_not_specialize=["free_page_ptr", "swa_free_page_ptr"])
 def alloc_decode_kernel(
     seq_lens_ptr,

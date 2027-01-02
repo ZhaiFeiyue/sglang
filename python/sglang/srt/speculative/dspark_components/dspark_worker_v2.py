@@ -3,6 +3,7 @@ from contextlib import nullcontext
 from typing import TYPE_CHECKING, Callable, Optional, Protocol, runtime_checkable
 
 import torch
+from sundial import sim
 
 from sglang.kernels.ops.speculative.dspark.blockwise_rejection import (
     make_rejection_noise,
@@ -1309,6 +1310,8 @@ class DSparkWorkerV2(BaseSpecWorker):
                 draft_tokens=draft_tokens,
                 simulate_bonus_sampling_info=simulate_bonus_sampling_info,
             )
+        sim.synth_token_ids(accept.bonus_tokens, "sample", "sglang.dspark.bonus")
+        sim.synth_token_ids(accept.tokens, "sample", "sglang.dspark.out_tokens")
         accept = verify.commit(accept, logits_output=logits_output)
         if proposal.acceptance_features is not None and self._simulate_acc_len <= 0:
             self._observe_acceptance(

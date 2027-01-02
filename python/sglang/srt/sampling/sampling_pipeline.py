@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Tuple, Ty
 
 import msgspec
 import torch
+from sundial import sim
 
 from sglang.srt.sampling.custom_logit_processor import (
     apply_custom_logit_processor,
@@ -151,6 +152,8 @@ class SamplingPipeline(msgspec.Struct, frozen=True):
                     else {}
                 ),
             )
+        sim.synth_token_ids(next_token_ids, "first" if forward_batch.forward_mode.name == "EXTEND" else "sample", "sglang.sampler",
+                            model=lambda: __import__("sglang.srt.runtime_context", fromlist=["get_serving"]).get_serving().tokenizer_path)
         if observer_state is not None:
             logits_output.auxiliary_device_output = observer.after_sample(
                 observer_state, next_token_ids

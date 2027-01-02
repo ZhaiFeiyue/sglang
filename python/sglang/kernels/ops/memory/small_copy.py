@@ -1,8 +1,10 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
+@sim.kernel("sim::sglang::small_copy_kernel", version=1)
 @triton.jit(
     do_not_specialize=["sizes", "cols", "source_strides", "dest_strides"],
     do_not_specialize_on_alignment=["sizes", "cols", "source_strides", "dest_strides"],

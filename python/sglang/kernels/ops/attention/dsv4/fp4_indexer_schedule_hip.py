@@ -25,6 +25,7 @@ from typing import Optional, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 _KV_BLOCK_SIZE = 64
 
@@ -62,6 +63,7 @@ def _pad_page_table_tile(
     tl.store(dst_ptr + row * dst_stride + cols, vals, mask=inside)
 
 
+@sim.kernel("sim::sglang::prefill_schedule_prep_kernel")
 @triton.jit
 def _prefill_schedule_prep_kernel(
     le_ptr,  # [T] int32  local_ends (== c4_seq_lens)

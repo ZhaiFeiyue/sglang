@@ -7,6 +7,7 @@ import torch
 from sglang.kernels.fused_op import BaseFusedOp, register_fused_op
 from sglang.kernels.jit.utils import cache_once, load_jit, make_cpp_args
 from sglang.kernels.spec import CapabilityRequirement, KernelBackend
+from sundial import sim
 
 if TYPE_CHECKING:
     from tvm_ffi.module import Module
@@ -26,6 +27,7 @@ def _jit_clamp_position_module(dtype: torch.dtype) -> Module:
     )
 
 
+@sim.kernel("sim::sglang::clamp_position_cuda")
 def clamp_position_cuda(seq_lens: torch.Tensor) -> torch.Tensor:
     """Compute positions = clamp(seq_lens - 1, min=0) on CUDA.
 

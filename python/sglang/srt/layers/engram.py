@@ -22,6 +22,7 @@ from typing import Optional, Protocol, Tuple
 import msgspec
 import numpy as np
 import torch
+from sundial import sim
 from torch import nn
 
 from sglang.kernels.ops.communication.engram_gather_peer import engram_gather_peer
@@ -829,6 +830,7 @@ class _HostTable:
     pin are never released because the table is read by every forward.
     """
 
+    @sim.real_tensor(sim.NONE, "sglang.engram_host_table")
     def __init__(self, replication: str, nbytes: int, name: str, group):
         self.replication = replication
         self.nbytes = nbytes

@@ -61,6 +61,7 @@ from sglang.srt.mem_cache.utils import get_storage_hash_str
 from sglang.srt.runtime_context import get_memory, get_parallel
 from sglang.srt.utils import get_device_module
 from sglang.srt.utils.device import async_h2d_tensor
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -146,6 +147,7 @@ class CacheOperation:
     ):
         self.host_indices = host_indices
         self.device_indices = device_indices
+        sim.real_tensor(self.device_indices, "sglang.hicache.device_indices")
         self.node_ids = [node_id]
         self.data = None
         self.pool_transfers = pool_transfers

@@ -3,6 +3,7 @@ import triton
 import triton.language as tl
 
 from sglang.srt.utils import is_cpu, next_power_of_2
+from sundial import sim
 
 _is_cpu = is_cpu()
 
@@ -91,6 +92,7 @@ def fill_accept_out_cache_loc_func(
     )
 
 
+@sim.kernel("sim::sglang::verify_commit_outputs_kernel")
 @triton.jit(do_not_specialize=["BS", "PREDICT_SIZE"])
 def _verify_commit_outputs_kernel(
     predict,
@@ -399,6 +401,7 @@ def prepare_draft_extend_inputs(accept_lens, predict, num_draft_tokens):
     return correct, select, ids
 
 
+@sim.kernel("sim::sglang::prepare_draft_extend_lengths_kernel")
 @triton.jit(do_not_specialize=["BS"])
 def _prepare_draft_extend_lengths_kernel(
     seq_lens,

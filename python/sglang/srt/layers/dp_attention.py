@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 from sglang.srt.arg_groups.model_override_base import (
     ep_offset_joiner_of,
@@ -1238,6 +1239,8 @@ def dp_gather_partial(
     of its tokens, the rows of each shard that hold tokens; None when every CP
     rank holds all of them. A shard padded past its tokens has the padding
     skipped here and zeroed by ``dp_scatter``."""
+    for _t in (global_tokens, local_tokens) if global_tokens.dtype in (torch.int32, torch.int64) else ():
+        sim.real_tensor(_t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
     _dp_gather(
         global_tokens,
         local_tokens,
@@ -1253,6 +1256,8 @@ def dp_gather_replicate(
     forward_batch: ForwardBatch,
     cp_shard_counts: Optional[Sequence[int]] = None,
 ):
+    for _t in (global_tokens, local_tokens) if global_tokens.dtype in (torch.int32, torch.int64) else ():
+        sim.real_tensor(_t, "sglang.dp_gather_ids")   # sundial: int ids move in the sim (K5)
     _dp_gather(
         global_tokens,
         local_tokens,

@@ -16,6 +16,7 @@ from typing import Optional
 import torch
 
 from sglang.kernels.jit.utils import cache_once, load_jit, make_cpp_args
+from sundial import sim
 
 logger = logging.getLogger(__name__)
 
@@ -94,6 +95,7 @@ def _jit_fused_metadata_copy_multi_module(
 # ============================================================================
 
 
+@sim.kernel("sim::sglang::fused_metadata_copy_cuda")
 def fused_metadata_copy_cuda(
     cache_seqlens_src: torch.Tensor,
     cu_seqlens_k_src: torch.Tensor,
@@ -196,6 +198,7 @@ def fused_metadata_copy_cuda(
     )
 
 
+@sim.kernel("sim::sglang::fused_metadata_copy_multi_cuda")
 def fused_metadata_copy_multi_cuda(
     cache_seqlens_src: torch.Tensor,
     cu_seqlens_k_src: torch.Tensor,

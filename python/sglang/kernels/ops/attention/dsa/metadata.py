@@ -3,6 +3,7 @@ from typing import Optional
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 
 @triton.jit
@@ -25,6 +26,7 @@ def _v2p_args(v2p: Optional[torch.Tensor], dummy: torch.Tensor):
     return v2p, v2p.shape[0], True
 
 
+@sim.kernel("sim::sglang::fused_dsa_decode_metadata_kernel")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -237,6 +239,7 @@ def fused_dsa_decode_metadata(
     )
 
 
+@sim.kernel("sim::sglang::fused_dsa_target_verify_metadata_kernel")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",
@@ -498,6 +501,7 @@ def fused_dsa_target_verify_metadata(
     )
 
 
+@sim.kernel("sim::sglang::fused_dsa_draft_extend_metadata_kernel")
 @triton.jit(
     do_not_specialize=[
         "page_table_stride_0",

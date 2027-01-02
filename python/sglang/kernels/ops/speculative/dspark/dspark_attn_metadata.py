@@ -9,6 +9,7 @@ import triton.language as tl
 
 from sglang.kernels.ops.speculative.dspark.dispatch import inputs_on_cuda
 from sglang.srt.utils import ceil_align
+from sundial import sim
 
 
 class DsparkWindowGather(msgspec.Struct, frozen=True):
@@ -173,6 +174,7 @@ def compute_dspark_window_gather(
     )
 
 
+@sim.kernel("sim::sglang::window_gather_kernel")
 @triton.jit
 def _window_gather_kernel(
     seq_lens_casual_ptr,

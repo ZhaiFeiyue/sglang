@@ -1,6 +1,7 @@
 import torch
 import triton
 import triton.language as tl
+from sundial import sim
 
 # The final-token pass of ``speculative_sampling_classic_kernel`` scans the whole
 # vocabulary twice inside one program per request, so a launch costs about as much at
@@ -1173,6 +1174,7 @@ def chain_speculative_sampling_triton(
             block_v=block_v,
             num_warps=num_warps,
         )
+        sim.synth_token_ids(predicts, "sample", "sglang.reject.predicts")
         return
 
     if not block_verification:
@@ -1196,6 +1198,7 @@ def chain_speculative_sampling_triton(
             block_v=block_v,
             num_warps=num_warps,
         ):
+            sim.synth_token_ids(predicts, "sample", "sglang.reject.predicts")
             return
 
     grid = (batch_size,)
@@ -1228,3 +1231,4 @@ def chain_speculative_sampling_triton(
         BLOCK_REDUCE=block_reduce,
         num_warps=num_warps,
     )
+    sim.synth_token_ids(predicts, "sample", "sglang.reject.predicts")
